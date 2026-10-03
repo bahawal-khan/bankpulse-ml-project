@@ -1,92 +1,247 @@
-# BankPulse — Customer Subscription Prediction & Campaign Intelligence Platform
+<div align="center">
 
-**Course:** CS-13410 — Introduction to Machine Learning | Fall 2026 | BSCS
-**Dataset:** [UCI Bank Marketing Dataset](https://archive.ics.uci.edu/dataset/222/bank+marketing) (`bank-full.csv`)
-**GitHub Repository:** https://github.com/bahawal-khan/bankpulse-ml-project.git
+# 🏦 BankPulse
+### Customer Subscription Prediction & Campaign Intelligence Platform
 
-**Group Members:**
-- Bahawal Khan (70148648)
-- Liaqat Fareed (70149802)
-- Ali Farooq (70150406)
-- Zeeshan Arif (70146333)
+*An end-to-end Machine Learning system — from raw data to a deployed, explainable prediction app.*
 
-This repository contains both:
-1. The **semester project notebook** (`.ipynb`) — required deliverable for
-   Assignments 1-4 (Parts 1-4 of the course brief).
-2. A **full-stack web application** (FastAPI + PostgreSQL + Next.js) built on
-   top of the trained models, as extra scope beyond the assignment requirement.
+![Status](https://img.shields.io/badge/status-in%20progress-yellow?style=flat-square)
+![Course](https://img.shields.io/badge/course-CS--13410-blue?style=flat-square)
+![Python](https://img.shields.io/badge/python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
+![scikit--learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)
+![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/frontend-Next.js-000000?style=flat-square&logo=next.js&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/database-PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![License](https://img.shields.io/badge/license-Academic-lightgrey?style=flat-square)
+
+</div>
 
 ---
 
-## Folder Structure
+## 📌 What Is This Project?
+
+BankPulse predicts whether a bank customer will subscribe to a **term deposit**,
+based on their demographic, account, and prior-campaign information — so a
+bank can prioritize the right customers instead of cold-calling everyone.
+
+This repository contains **two layers**, built on top of each other:
+
+| Layer | What It Is | Required By |
+|---|---|---|
+| 🧠 **ML Notebook** | Data prep → models → neural net → clustering, in one evolving `.ipynb` | ✅ CS-13410 course (graded) |
+| 🖥️ **Web Application** | FastAPI + PostgreSQL + Next.js app serving the trained models | ➕ Extra scope (not graded, built on top) |
+
+> The notebook is always the source of truth for the ML work. The application
+> only *consumes* what the notebook has already produced — it never retrains
+> anything.
+
+---
+
+## 👥 Team
+
+| Name | SAP ID |
+|---|---|
+| Bahawal Khan | 70148648 |
+| Liaqat Fareed | 70149802 |
+| Ali Farooq | 70150406 |
+| Zeeshan Arif | 70146333 |
+
+**Course:** CS-13410 — Introduction to Machine Learning · Fall 2026 · BSCS
+**Repository:** https://github.com/bahawal-khan/bankpulse-ml-project
+
+---
+
+## 🗂️ Dataset at a Glance
+
+<div align="center">
+
+| 📊 Rows | 📋 Features | 🎯 Target | ⚖️ Class Balance |
+|:---:|:---:|:---:|:---:|
+| **45,211** | **16** (7 numeric, 9 categorical) | `y` — subscribed? (yes/no) | 88.3% no / 11.7% yes |
+
+</div>
+
+**Source:** [UCI Bank Marketing Dataset](https://archive.ics.uci.edu/dataset/222/bank+marketing) — public, anonymized, free for academic use.
+
+> ⚠️ **Known trap:** the `duration` column (call length) is excluded from the
+> deployable model — it's only known *after* a call happens, so including it
+> would leak future information into a "before-the-call" prediction. See
+> Section 1.7 of the notebook for the full discussion.
+
+---
+
+## 🔄 The Full Project Flow
+
+```mermaid
+flowchart TD
+    A[📁 Raw Dataset<br/>bank-full.csv] --> B[🧹 Part 1 — Data Prep<br/>Cleaning · EDA · Leakage-free Pipeline]
+    B --> C[🤖 Part 2 — Baselines<br/>Naive Bayes · Decision Tree]
+    C --> D[🌳 Part 3 — Ensembles<br/>Random Forest · AdaBoost · Gradient Boosting · Tuning]
+    D --> E[🧠 Part 4 — Deep & Unsupervised<br/>MLP · K-Means/PCA · SHAP · Fairness]
+    E --> F[📓 Part 5 — Final Notebook<br/>Report · GitHub · Viva]
+
+    B -.saves.-> M1[(preprocessing.pkl)]
+    C -.saves.-> M2[(naive_bayes.pkl<br/>decision_tree.pkl)]
+    D -.saves.-> M3[(random_forest.pkl<br/>adaboost.pkl<br/>gradient_boost.pkl)]
+    E -.saves.-> M4[(mlp.keras<br/>kmeans.pkl)]
+
+    M1 & M2 & M3 & M4 --> G[⚙️ FastAPI Backend<br/>loads models, predicts, saves history]
+    G --> H[(🗄️ PostgreSQL<br/>companies · customers · predictions · reports)]
+    G --> I[🖼️ Next.js Frontend<br/>login · predict · dashboard · upload]
+    G --> J[📄 PDF / Word Report<br/>chart + explanation, downloadable]
+
+    style A fill:#2563EB,color:#fff
+    style B fill:#16A34A,color:#fff
+    style C fill:#16A34A,color:#fff
+    style D fill:#16A34A,color:#fff
+    style E fill:#16A34A,color:#fff
+    style F fill:#16A34A,color:#fff
+    style G fill:#D97706,color:#fff
+    style H fill:#D97706,color:#fff
+    style I fill:#D97706,color:#fff
+    style J fill:#D97706,color:#fff
+```
+
+---
+
+## 🧭 Part-by-Part Progress (Notebook Track — Graded)
+
+<div align="center">
+
+| Part | Focus | Due Date | Status |
+|:---:|---|:---:|:---:|
+| **1** | Data Preparation & Leakage-Free Pipeline | 08-10-2026 | ✅ **Done** |
+| **2** | Naive Bayes vs. Decision Tree + Manual Gini | 05-11-2026 | ⬜ Not started |
+| **3** | Ensembles + Hyperparameter Tuning | 19-11-2026 | ⬜ Not started |
+| **4** | MLP + Clustering + Interpretability/Fairness | 17-12-2026 | ⬜ Not started |
+| **5** | Final Notebook + Report + Viva | Week 16 | ⬜ Not started |
+
+</div>
+
+### ✅ Part 1 Highlights
+- Problem framed as **binary classification** (Accuracy / F1 / ROC-AUC)
+- No true missing values — `"unknown"` categorical placeholders kept as a
+  legitimate category (not dropped)
+- **0 duplicate rows**, outliers kept (genuine, not errors)
+- **5 EDA visualizations**: target distribution, age distribution, balance
+  vs. target, previous-outcome vs. target, correlation heatmap
+- Leakage-free `Pipeline` + `ColumnTransformer` — fit only on the training
+  split (36,168 rows), applied to the test split (9,043 rows)
+- `duration` excluded — see the leakage discussion above
+- `preprocessing.pkl` saved for reuse in every later part
+
+---
+
+## 🧩 Application Track (Extra Scope — Not Graded)
+
+<div align="center">
+
+| Phase | What Gets Built | Status |
+|:---:|---|:---:|
+| 0.5 | Public landing page (Next.js, shadcn/ui, animations) | ⬜ Not started |
+| 2 | Auth — OTP signup/login, JWT | ⬜ Not started |
+| 4 | Prediction + CSV upload (FastAPI + PostgreSQL) | ⬜ Not started |
+| 6 | Dashboard — charts, stats, model comparison | ⬜ Not started |
+| 8 | PDF / Word report generation (with charts + explanation) | ⬜ Not started |
+| 9 | Deployment — Vercel (`khanova.tech`) + Hostinger (`api.khanova.tech`) | ⬜ Not started |
+
+</div>
+
+> Full phase-by-phase breakdown: [`docs/ROADMAP.md`](docs/ROADMAP.md)
+
+### 🏗️ Application Architecture
+
+```mermaid
+flowchart LR
+    U[🧑‍💼 Company User] -->|login, predict, upload| FE[🖼️ Next.js Frontend<br/>Vercel · khanova.tech]
+    FE <-->|REST API + JWT| BE[⚙️ FastAPI Backend<br/>Hostinger · api.khanova.tech]
+    BE --> DB[(🗄️ PostgreSQL<br/>companies, customers,<br/>predictions, reports)]
+    BE --> ML[(🧠 Saved ML Models<br/>from the notebook)]
+    BE --> RPT[📄 PDF/Word<br/>Report Generator]
+
+    style FE fill:#2563EB,color:#fff
+    style BE fill:#16A34A,color:#fff
+    style DB fill:#D97706,color:#fff
+    style ML fill:#DC2626,color:#fff
+    style RPT fill:#7C3AED,color:#fff
+```
+
+**Core idea:** the backend only ever *loads and serves* `.pkl`/`.keras`
+files the notebook already produced — it never retrains a model.
+
+---
+
+## 📁 Repository Structure
 
 ```
 ML_Semester_Project/
-├── notebooks/
-│   └── BankPulse_ML_Project.ipynb   ← the graded notebook (Parts 1-4 live here)
-├── data/
-│   ├── bank-full.csv                 ← the dataset (45,211 rows)
-│   └── bank-names.txt                ← UCI's official column descriptions
-├── saved_models/                     ← trained artifacts, produced by the notebook
+├── 📓 notebooks/
+│   └── BankPulse_ML_Project.ipynb     ← the graded notebook (Parts 1–5 live here)
+├── 📊 data/
+│   ├── bank-full.csv                   ← dataset (45,211 rows)
+│   └── bank-names.txt                  ← UCI's official column reference
+├── 🧠 saved_models/                    ← trained artifacts, produced by the notebook
 │   └── preprocessing.pkl
-├── figures/                          ← exported chart images (for report/app)
-├── docs/
-│   └── PART1_PROPOSAL.md             ← 1-page proposal (Part 1 deliverable)
-├── backend/                          ← FastAPI app (built from Phase 2 onward)
-├── frontend/                         ← Next.js app (built from Phase 0.5 onward)
+├── 🖼️ figures/                         ← exported chart images
+├── 📄 docs/
+│   ├── PART1_PROPOSAL.md               ← 1-page Part 1 proposal
+│   └── ROADMAP.md                      ← full phase-by-phase build plan
+├── ⚙️ backend/                         ← FastAPI app (built from Phase 2 onward)
+├── 🖥️ frontend/                        ← Next.js app (built from Phase 0.5 onward)
 ├── requirements.txt
-└── README.md
+└── README.md                           ← you are here
 ```
 
 ---
 
-## How to Run (VS Code)
+## 🚀 Getting Started (Notebook)
 
-1. Open this folder (`ML_Semester_Project`) in VS Code.
-2. Create a virtual environment:
-   ```bash
-   python -m venv venv
-   venv\Scripts\activate        # Windows
-   # source venv/bin/activate   # macOS/Linux
-   ```
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Open `notebooks/BankPulse_ML_Project.ipynb` in VS Code (Jupyter extension
-   required), select the `venv` kernel, and run all cells top-to-bottom.
+```bash
+# 1. Clone the repo
+git clone https://github.com/bahawal-khan/bankpulse-ml-project.git
+cd bankpulse-ml-project
+
+# 2. Create & activate a virtual environment
+python -m venv venv
+venv\Scripts\activate        # Windows
+# source venv/bin/activate   # macOS/Linux
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Open notebooks/BankPulse_ML_Project.ipynb in VS Code
+#    → select the venv kernel → Run All
+```
 
 ---
 
-## Project Status
+## 🛠️ Tech Stack
 
-| Part | Status | Notebook Section |
-|---|---|---|
-| Part 1 — Data Preparation & Pipeline | ✅ Done | Section 1 |
-| Part 2 — Naive Bayes + Decision Tree | ⬜ Not started | Section 2 |
-| Part 3 — Ensembles + Tuning | ⬜ Not started | Section 3 |
-| Part 4 — MLP + Clustering + Interpretability | ⬜ Not started | Section 4 |
-| Part 5 — Final Integration + Report + Viva | ⬜ Not started | — |
+<div align="center">
 
-| App Component | Status |
+| Layer | Tools |
 |---|---|
-| Public landing page | ⬜ Not started |
-| Auth (OTP signup/login) | ⬜ Not started |
-| Prediction + CSV upload | ⬜ Not started |
-| Dashboard (charts) | ⬜ Not started |
-| PDF/Word report export | ⬜ Not started |
-| Deployment (Vercel + Hostinger `khanova.tech`) | ⬜ Not started |
+| **ML / Notebook** | Python · pandas · NumPy · scikit-learn · XGBoost · SHAP · TensorFlow/Keras |
+| **Backend** | FastAPI · Pydantic · SQLAlchemy · JWT Auth |
+| **Database** | PostgreSQL |
+| **Frontend** | Next.js · Tailwind CSS · shadcn/ui · Framer Motion |
+| **Reports** | WeasyPrint (PDF) · python-docx (Word) |
+| **Deployment** | Vercel (frontend) · Hostinger VPS (backend) — domain `khanova.tech` |
 
-See `docs/ROADMAP.md` for the full phase-by-phase build plan.
+</div>
 
 ---
 
-## Dataset Summary
+## 📜 Academic Integrity Note
 
-- **Rows:** 45,211
-- **Target:** `y` — has the client subscribed to a term deposit? (binary: yes/no)
-- **Class balance:** ~88.3% "no" / ~11.7% "yes" (imbalanced)
-- **Features:** 16 (mix of numeric and categorical) — see `data/bank-names.txt`
-- **Known caveat:** the `duration` column is excluded from the deployable model
-  (see Section 1.7 of the notebook) because it is not available at real
-  prediction time — including it would be data leakage.
+All code in this repository is written and understood by the group members.
+Where external references or AI tools assisted development, the relevant
+sections are attributed, in line with the course's academic integrity policy.
+
+---
+
+<div align="center">
+
+**Built for CS-13410 — Introduction to Machine Learning · Fall 2026**
+
+</div>
