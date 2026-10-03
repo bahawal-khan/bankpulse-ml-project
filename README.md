@@ -73,32 +73,36 @@ This repository contains **two layers**, built on top of each other:
 
 ```mermaid
 flowchart TD
-    A[📁 Raw Dataset<br/>bank-full.csv] --> B[🧹 Part 1 — Data Prep<br/>Cleaning · EDA · Leakage-free Pipeline]
-    B --> C[🤖 Part 2 — Baselines<br/>Naive Bayes · Decision Tree]
-    C --> D[🌳 Part 3 — Ensembles<br/>Random Forest · AdaBoost · Gradient Boosting · Tuning]
-    D --> E[🧠 Part 4 — Deep & Unsupervised<br/>MLP · K-Means/PCA · SHAP · Fairness]
-    E --> F[📓 Part 5 — Final Notebook<br/>Report · GitHub · Viva]
+    A["Raw Dataset: bank-full.csv"] --> B["Part 1: Data Preparation"]
+    B --> C["Part 2: Naive Bayes and Decision Tree"]
+    C --> D["Part 3: Ensembles and Tuning"]
+    D --> E["Part 4: Neural Net and Clustering"]
+    E --> F["Part 5: Final Notebook and Report"]
 
-    B -.saves.-> M1[(preprocessing.pkl)]
-    C -.saves.-> M2[(naive_bayes.pkl<br/>decision_tree.pkl)]
-    D -.saves.-> M3[(random_forest.pkl<br/>adaboost.pkl<br/>gradient_boost.pkl)]
-    E -.saves.-> M4[(mlp.keras<br/>kmeans.pkl)]
+    B --> M1["preprocessing.pkl"]
+    C --> M2["naive_bayes.pkl / decision_tree.pkl"]
+    D --> M3["random_forest.pkl / adaboost.pkl / gradient_boost.pkl"]
+    E --> M4["mlp.keras / kmeans.pkl"]
 
-    M1 & M2 & M3 & M4 --> G[⚙️ FastAPI Backend<br/>loads models, predicts, saves history]
-    G --> H[(🗄️ PostgreSQL<br/>companies · customers · predictions · reports)]
-    G --> I[🖼️ Next.js Frontend<br/>login · predict · dashboard · upload]
-    G --> J[📄 PDF / Word Report<br/>chart + explanation, downloadable]
+    M1 --> G["FastAPI Backend"]
+    M2 --> G
+    M3 --> G
+    M4 --> G
 
-    style A fill:#2563EB,color:#fff
-    style B fill:#16A34A,color:#fff
-    style C fill:#16A34A,color:#fff
-    style D fill:#16A34A,color:#fff
-    style E fill:#16A34A,color:#fff
-    style F fill:#16A34A,color:#fff
-    style G fill:#D97706,color:#fff
-    style H fill:#D97706,color:#fff
-    style I fill:#D97706,color:#fff
-    style J fill:#D97706,color:#fff
+    G --> H["PostgreSQL Database"]
+    G --> I["Next.js Frontend"]
+    G --> J["PDF / Word Report"]
+
+    style A fill:#2563EB,color:#ffffff
+    style B fill:#16A34A,color:#ffffff
+    style C fill:#16A34A,color:#ffffff
+    style D fill:#16A34A,color:#ffffff
+    style E fill:#16A34A,color:#ffffff
+    style F fill:#16A34A,color:#ffffff
+    style G fill:#D97706,color:#ffffff
+    style H fill:#D97706,color:#ffffff
+    style I fill:#D97706,color:#ffffff
+    style J fill:#D97706,color:#ffffff
 ```
 
 ---
@@ -152,17 +156,17 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    U[🧑‍💼 Company User] -->|login, predict, upload| FE[🖼️ Next.js Frontend<br/>Vercel · khanova.tech]
-    FE <-->|REST API + JWT| BE[⚙️ FastAPI Backend<br/>Hostinger · api.khanova.tech]
-    BE --> DB[(🗄️ PostgreSQL<br/>companies, customers,<br/>predictions, reports)]
-    BE --> ML[(🧠 Saved ML Models<br/>from the notebook)]
-    BE --> RPT[📄 PDF/Word<br/>Report Generator]
+    U["Company User"] --> FE["Next.js Frontend: Vercel, khanova.tech"]
+    FE --> BE["FastAPI Backend: Hostinger, api.khanova.tech"]
+    BE --> DB["PostgreSQL: companies, customers, predictions, reports"]
+    BE --> ML["Saved ML Models from the notebook"]
+    BE --> RPT["PDF / Word Report Generator"]
 
-    style FE fill:#2563EB,color:#fff
-    style BE fill:#16A34A,color:#fff
-    style DB fill:#D97706,color:#fff
-    style ML fill:#DC2626,color:#fff
-    style RPT fill:#7C3AED,color:#fff
+    style FE fill:#2563EB,color:#ffffff
+    style BE fill:#16A34A,color:#ffffff
+    style DB fill:#D97706,color:#ffffff
+    style ML fill:#DC2626,color:#ffffff
+    style RPT fill:#7C3AED,color:#ffffff
 ```
 
 **Core idea:** the backend only ever *loads and serves* `.pkl`/`.keras`
