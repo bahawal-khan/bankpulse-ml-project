@@ -12,7 +12,7 @@ so the graded deliverable is never blocked by app work.
 
 - [x] Dataset finalized: UCI Bank Marketing (`bank-full.csv`, 45,211 rows)
 - [x] Project folder structure created (`ML_Semester_Project/`)
-- [ ] GitHub repo created, this structure pushed
+- [x] GitHub repo created (private), instructor added as collaborator
 - [ ] Dataset approval requested from instructor (see `docs/PART1_PROPOSAL.md`)
 - [ ] Group registered (3-4 members) by Week 3
 
@@ -31,8 +31,8 @@ so the graded deliverable is never blocked by app work.
 - [x] Leakage-free `Pipeline` + `ColumnTransformer` (fit on train only)
 - [x] `duration` leakage trap documented and excluded from the feature set
 - [x] `saved_models/preprocessing.pkl` saved
-- [ ] 1-page proposal finalized with real group member names (`docs/PART1_PROPOSAL.md`)
-- [ ] Submitted on Slate/LMS with Assignment 1
+- [x] 1-page proposal finalized with real group member names (`docs/PART1_PROPOSAL.md`)
+- [x] Submitted on Slate/LMS with Assignment 1 (GitHub link)
 
 ## Phase 2 — Auth System (parallel, Weeks 2-5, not graded)
 
@@ -43,14 +43,17 @@ so the graded deliverable is never blocked by app work.
 - [ ] `POST /auth/forgot-password`, `POST /auth/reset-password`
 - [ ] `/register`, `/verify-otp`, `/login`, `/forgot-password` pages (Next.js)
 
-## Phase 3 — ML: Part 2, Supervised Baseline (Due 05-11-2026)
+## Phase 3 — ML: Part 2, Supervised Baseline ✅ (Due 05-11-2026)
 
-- [ ] Train Naive Bayes (GaussianNB) on preprocessed data
-- [ ] Train Decision Tree on preprocessed data
-- [ ] Manual Gini / Information-Gain calculation, worked example from this dataset
-- [ ] Stratified cross-validation; report Accuracy, F1, ROC-AUC
-- [ ] Comparison write-up (½ page): which model wins and why
-- [ ] Save `naive_bayes.pkl`, `decision_tree.pkl`
+- [x] Train Naive Bayes (GaussianNB) on preprocessed data
+- [x] Train Decision Tree (unpruned, depth 5, tuned depth 8 + balanced) with a CV depth sweep
+- [x] Manual Gini / Information-Gain calculation on a 20-customer sample, verified against scikit-learn
+- [x] Stratified 5-fold cross-validation; Accuracy, Precision, Recall, F1, ROC-AUC
+- [x] Final held-out test evaluation (confusion matrices, ROC curves, feature importance)
+- [x] `duration` benchmark (leakage quantified, not deployed)
+- [x] Comparison write-up (½ page): which model wins and why (notebook Section 2.10)
+- [x] Save `naive_bayes.pkl`, `decision_tree.pkl`, `part2_metrics.json`
+- [ ] Push to GitHub and submit link on Slate with Assignment 2
 
 ## Phase 4 — Core Backend: Prediction + Data Ingestion (Weeks 6-9, not graded)
 

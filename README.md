@@ -114,7 +114,7 @@ flowchart TD
 | Part | Focus | Due Date | Status |
 |:---:|---|:---:|:---:|
 | **1** | Data Preparation & Leakage-Free Pipeline | 08-10-2026 | ✅ **Done** |
-| **2** | Naive Bayes vs. Decision Tree + Manual Gini | 05-11-2026 | ⬜ Not started |
+| **2** | Naive Bayes vs. Decision Tree + Manual Gini | 05-11-2026 | ✅ **Done** |
 | **3** | Ensembles + Hyperparameter Tuning | 19-11-2026 | ⬜ Not started |
 | **4** | MLP + Clustering + Interpretability/Fairness | 17-12-2026 | ⬜ Not started |
 | **5** | Final Notebook + Report + Viva | Week 16 | ⬜ Not started |
@@ -132,6 +132,16 @@ flowchart TD
   split (36,168 rows), applied to the test split (9,043 rows)
 - `duration` excluded — see the leakage discussion above
 - `preprocessing.pkl` saved for reuse in every later part
+
+### ✅ Part 2 Highlights
+- **Stratified 5-fold CV** with preprocessing *inside* the pipeline (no leakage in any fold)
+- Dummy baseline scores 88.3 % accuracy but F1 = 0, so **F1 / ROC-AUC** drive the comparison
+- Gaussian Naive Bayes vs. Decision Tree (unpruned, depth 5, tuned depth 8 + balanced weights)
+- Tuned tree edges out Naive Bayes: CV ROC-AUC 0.755 vs 0.740, held-out test 0.764 vs 0.751
+- Unpruned tree overfits (train AUC 1.00 vs validation 0.62), fixed by a validation-curve depth sweep
+- **Gini / Information Gain computed by hand** on a 20-customer sample and verified against scikit-learn
+- `duration` leak quantified in a benchmark (tree AUC 0.755 → 0.875) and kept out of the deployable model
+- Saved `naive_bayes.pkl`, `decision_tree.pkl` (full pipelines) and `part2_metrics.json`
 
 ---
 
