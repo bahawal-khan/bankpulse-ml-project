@@ -115,7 +115,7 @@ flowchart TD
 |:---:|---|:---:|:---:|
 | **1** | Data Preparation & Leakage-Free Pipeline | 08-10-2026 | ✅ **Done** |
 | **2** | Naive Bayes vs. Decision Tree + Manual Gini | 05-11-2026 | ✅ **Done** |
-| **3** | Ensembles + Hyperparameter Tuning | 19-11-2026 | ⬜ Not started |
+| **3** | Ensembles + Hyperparameter Tuning | 19-11-2026 | ✅ **Done** |
 | **4** | MLP + Clustering + Interpretability/Fairness | 17-12-2026 | ⬜ Not started |
 | **5** | Final Notebook + Report + Viva | Week 16 | ⬜ Not started |
 
@@ -142,6 +142,13 @@ flowchart TD
 - **Gini / Information Gain computed by hand** on a 20-customer sample and verified against scikit-learn
 - `duration` leak quantified in a benchmark (tree AUC 0.755 → 0.875) and kept out of the deployable model
 - Saved `naive_bayes.pkl`, `decision_tree.pkl` (full pipelines) and `part2_metrics.json`
+
+### ✅ Part 3 Highlights
+- **Random Forest, AdaBoost, XGBoost** plus **Ridge / Lasso / Elastic Net** (penalised logistic regression), with the same split and CV as Parts 1-2
+- Tuned with `GridSearchCV` and `RandomizedSearchCV` on the training split only; the test set is scored once
+- Best model: **XGBoost, test ROC-AUC 0.809** (Part 2 tree 0.764); Random Forest 0.799, AdaBoost 0.794, linear models 0.773
+- Out-of-fold **threshold tuning** for the imbalanced target; L1 vs L2 sparsity demonstrated
+- Saved `random_forest.pkl`, `adaboost.pkl`, `gradient_boost.pkl` and `part3_metrics.json`; progress report in [`docs/PART3_PROGRESS_REPORT.md`](docs/PART3_PROGRESS_REPORT.md)
 
 ---
 
@@ -194,10 +201,13 @@ ML_Semester_Project/
 │   ├── bank-full.csv                   ← dataset (45,211 rows)
 │   └── bank-names.txt                  ← UCI's official column reference
 ├── 🧠 saved_models/                    ← trained artifacts, produced by the notebook
-│   └── preprocessing.pkl
+│   ├── preprocessing.pkl
+│   ├── naive_bayes.pkl, decision_tree.pkl                      ← Part 2
+│   └── random_forest.pkl, adaboost.pkl, gradient_boost.pkl     ← Part 3
 ├── 🖼️ figures/                         ← exported chart images
 ├── 📄 docs/
 │   ├── PART1_PROPOSAL.md               ← 1-page Part 1 proposal
+│   ├── PART3_PROGRESS_REPORT.md        ← Part 3 / Week 11 progress report
 │   └── ROADMAP.md                      ← full phase-by-phase build plan
 ├── ⚙️ backend/                         ← FastAPI app (built from Phase 2 onward)
 ├── 🖥️ frontend/                        ← Next.js app (built from Phase 0.5 onward)

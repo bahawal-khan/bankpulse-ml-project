@@ -1,0 +1,144 @@
+{
+  "split": {
+    "train": 36168,
+    "test": 9043,
+    "seed": 42,
+    "cv_folds": 5
+  },
+  "cv_default": {
+    "Decision Tree (Part 2)": {
+      "roc_auc": 0.7549019861406465,
+      "f1": 0.4154800236770589
+    },
+    "Logistic Ridge (L2)": {
+      "roc_auc": 0.7636477681372373,
+      "f1": 0.37277507919741054
+    },
+    "Logistic Lasso (L1)": {
+      "roc_auc": 0.7636926093190521,
+      "f1": 0.3726191384773716
+    },
+    "Logistic ElasticNet": {
+      "roc_auc": 0.763678723749341,
+      "f1": 0.3728093160137993
+    },
+    "Random Forest": {
+      "roc_auc": 0.7804211824652502,
+      "f1": 0.4276079488305079
+    },
+    "AdaBoost": {
+      "roc_auc": 0.7729107007720218,
+      "f1": 0.2792873816915035
+    },
+    "XGBoost": {
+      "roc_auc": 0.7518012417448882,
+      "f1": 0.41964716111381034
+    }
+  },
+  "cv_tuned_auc": {
+    "Logistic Ridge (L2)": 0.7642438417815391,
+    "Logistic Lasso (L1)": 0.7649018290981704,
+    "Logistic ElasticNet": 0.7649343939471416,
+    "Random Forest": 0.7913106350023476,
+    "AdaBoost": 0.7858491637719017,
+    "XGBoost": 0.799938519308471
+  },
+  "best_params": {
+    "Logistic Ridge (L2)": {
+      "C": 0.03
+    },
+    "Logistic Lasso (L1)": {
+      "C": 0.03
+    },
+    "Logistic ElasticNet": {
+      "C": 0.03148911647956861,
+      "l1_ratio": 0.9507143064099162
+    },
+    "Random Forest": {
+      "max_depth": 12,
+      "max_features": 0.3,
+      "min_samples_leaf": 22,
+      "n_estimators": 288
+    },
+    "AdaBoost": {
+      "estimator": "DecisionTreeClassifier(max_depth=3)",
+      "learning_rate": 0.3625617634576226,
+      "n_estimators": 120
+    },
+    "XGBoost": {
+      "colsample_bytree": 0.6955303037866204,
+      "learning_rate": 0.017262139284006217,
+      "max_depth": 5,
+      "min_child_weight": 2,
+      "n_estimators": 489,
+      "scale_pos_weight": 3,
+      "subsample": 0.8186841117373118
+    }
+  },
+  "test": {
+    "XGBoost": {
+      "Test ROC-AUC": 0.8084520479680117,
+      "Accuracy": 0.8872055733716687,
+      "Precision": 0.520042194092827,
+      "Recall": 0.4659735349716446,
+      "F1 @0.5": 0.4915254237288136,
+      "Threshold": 0.39353594183921814,
+      "F1 @tuned thr": 0.4971751412429379
+    },
+    "Random Forest": {
+      "Test ROC-AUC": 0.7990916332963627,
+      "Accuracy": 0.818201924140219,
+      "Precision": 0.34691745036572624,
+      "Recall": 0.6275992438563327,
+      "F1 @0.5": 0.4468371467025572,
+      "Threshold": 0.5989182766008452,
+      "F1 @tuned thr": 0.47747368421052633
+    },
+    "AdaBoost": {
+      "Test ROC-AUC": 0.7941751014721601,
+      "Accuracy": 0.8925135463894726,
+      "Precision": 0.6482758620689655,
+      "Recall": 0.1776937618147448,
+      "F1 @0.5": 0.2789317507418398,
+      "Threshold": 0.354128180832554,
+      "F1 @tuned thr": 0.46639964396973743
+    },
+    "Logistic ElasticNet": {
+      "Test ROC-AUC": 0.7730778290580282,
+      "Accuracy": 0.7491982749087692,
+      "Precision": 0.2644080996884735,
+      "Recall": 0.6417769376181475,
+      "F1 @0.5": 0.3745173745173745,
+      "Threshold": 0.6084694541706425,
+      "F1 @tuned thr": 0.44176706827309237
+    },
+    "Logistic Lasso (L1)": {
+      "Test ROC-AUC": 0.7729671536777962,
+      "Accuracy": 0.7487559438239523,
+      "Precision": 0.2643633540372671,
+      "Recall": 0.6436672967863895,
+      "F1 @0.5": 0.3747936158503027,
+      "Threshold": 0.6099462878825732,
+      "F1 @tuned thr": 0.43924392439243926
+    },
+    "Logistic Ridge (L2)": {
+      "Test ROC-AUC": 0.7729179120112971,
+      "Accuracy": 0.748203029967931,
+      "Precision": 0.2643989176652493,
+      "Recall": 0.6465028355387523,
+      "F1 @0.5": 0.37530864197530867,
+      "Threshold": 0.6213181200283507,
+      "F1 @tuned thr": 0.44636363636363635
+    },
+    "Decision Tree (Part 2)": {
+      "Test ROC-AUC": 0.7636871118223797,
+      "Accuracy": 0.8324671016255667,
+      "Precision": 0.3607556368068251,
+      "Recall": 0.5595463137996219,
+      "F1 @0.5": 0.4386809929603557,
+      "Threshold": 0.7762376733064317,
+      "F1 @tuned thr": 0.45883940620782726
+    }
+  },
+  "winner": "XGBoost"
+}
