@@ -1,0 +1,130 @@
+{
+  "mlp": {
+    "architecture": "50-64-32-1, ReLU, dropout 0.3, L2 1e-4, Adam 1e-3, balanced class weights, early stopping on val AUC",
+    "epochs_run": 28,
+    "val_split": 0.15,
+    "test": {
+      "Test ROC-AUC": 0.7949986565074165,
+      "Precision": 0.4482758620689655,
+      "Recall": 0.5160680529300568,
+      "F1 @thr": 0.4797891036906854,
+      "Threshold": 0.6282844543457031,
+      "Accuracy": 0.8690699988941722
+    },
+    "seeds_test_auc_mean": 0.7936080292325046,
+    "seeds_test_auc_std": 0.0020087541011006944
+  },
+  "comparison": {
+    "xgboost_test_auc": 0.8084520479680117,
+    "mlp_test_auc": 0.7949986565074165,
+    "auc_diff_xgb_minus_mlp": 0.01345339146059521,
+    "bootstrap_95ci": [
+      0.007065719269052396,
+      0.02017591394493228
+    ],
+    "verdict": "XGBoost is significantly better than the MLP (the whole interval is above zero)."
+  },
+  "pca": {
+    "components_for_90pct": 17,
+    "pc1_pc2_variance": 0.27604673078816255
+  },
+  "kmeans": {
+    "k": 4,
+    "silhouette_by_k": {
+      "2": 0.23519184552896255,
+      "3": 0.13866935620144263,
+      "4": 0.14436814118601118,
+      "5": 0.11838313826765452,
+      "6": 0.1251551689332376,
+      "7": 0.1300694663561936,
+      "8": 0.11976322010380196
+    },
+    "segments": [
+      {
+        "segment": 0,
+        "size": 1413,
+        "share %": 3.9,
+        "subscription rate %": 4.8,
+        "lift vs overall": 0.41,
+        "mean age": 40.4,
+        "median balance": 311.0,
+        "housing loan %": 50.0,
+        "prev. success %": 0.0,
+        "cellular %": 59.0,
+        "top job": "management",
+        "top month": "aug"
+      },
+      {
+        "segment": 1,
+        "size": 18065,
+        "share %": 49.9,
+        "subscription rate %": 10.1,
+        "lift vs overall": 0.86,
+        "mean age": 34.2,
+        "median balance": 347.0,
+        "housing loan %": 65.0,
+        "prev. success %": 1.1,
+        "cellular %": 60.0,
+        "top job": "blue-collar",
+        "top month": "may"
+      },
+      {
+        "segment": 2,
+        "size": 5468,
+        "share %": 15.1,
+        "subscription rate %": 19.6,
+        "lift vs overall": 1.67,
+        "mean age": 39.4,
+        "median balance": 548.0,
+        "housing loan %": 71.0,
+        "prev. success %": 13.6,
+        "cellular %": 93.0,
+        "top job": "blue-collar",
+        "top month": "may"
+      },
+      {
+        "segment": 3,
+        "size": 11222,
+        "share %": 31.0,
+        "subscription rate %": 11.4,
+        "lift vs overall": 0.97,
+        "mean age": 52.4,
+        "median balance": 668.0,
+        "housing loan %": 35.0,
+        "prev. success %": 2.4,
+        "cellular %": 60.0,
+        "top job": "management",
+        "top month": "aug"
+      }
+    ],
+    "test_rate_pct": {
+      "0": 3.9,
+      "1": 9.5,
+      "2": 20.9,
+      "3": 11.5
+    }
+  },
+  "shap_top_features": {
+    "month": 0.4524284899234772,
+    "contact": 0.43250882625579834,
+    "poutcome": 0.20199920237064362,
+    "housing": 0.17500247061252594,
+    "balance": 0.14858171343803406,
+    "marital": 0.1451401263475418,
+    "day": 0.12256070971488953,
+    "age": 0.11770880222320557
+  },
+  "fairness": {
+    "age": {
+      "selection ratio (min/max)": 0.12851525403608738,
+      "TPR gap (max-min)": 0.45137249114521844,
+      "FPR gap (max-min)": 0.5425935908954778
+    },
+    "marital": {
+      "selection ratio (min/max)": 0.534522278856898,
+      "TPR gap (max-min)": 0.1474179750041819,
+      "FPR gap (max-min)": 0.06420792832456294
+    },
+    "auc_change_without_age_marital": -0.0035063972737160443
+  }
+}

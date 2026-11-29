@@ -116,7 +116,7 @@ flowchart TD
 | **1** | Data Preparation & Leakage-Free Pipeline | 08-10-2026 | ✅ **Done** |
 | **2** | Naive Bayes vs. Decision Tree + Manual Gini | 05-11-2026 | ✅ **Done** |
 | **3** | Ensembles + Hyperparameter Tuning | 19-11-2026 | ✅ **Done** |
-| **4** | MLP + Clustering + Interpretability/Fairness | 17-12-2026 | ⬜ Not started |
+| **4** | MLP + Clustering + Interpretability/Fairness | 17-12-2026 | ✅ **Done** |
 | **5** | Final Notebook + Report + Viva | Week 16 | ⬜ Not started |
 
 </div>
@@ -149,6 +149,13 @@ flowchart TD
 - Best model: **XGBoost, test ROC-AUC 0.809** (Part 2 tree 0.764); Random Forest 0.799, AdaBoost 0.794, linear models 0.773
 - Out-of-fold **threshold tuning** for the imbalanced target; L1 vs L2 sparsity demonstrated
 - Saved `random_forest.pkl`, `adaboost.pkl`, `gradient_boost.pkl` and `part3_metrics.json`; progress report in [`docs/PART3_PROGRESS_REPORT.md`](docs/PART3_PROGRESS_REPORT.md)
+
+### ✅ Part 4 Highlights
+- **Keras MLP** (50-64-32-1) with dropout, L2 weight decay, early stopping and class weights; the unregularised twin overfits (train-validation AUC gap 0.09), the regularised one does not
+- **MLP vs XGBoost** on the same test set: AUC 0.795 vs 0.808 (5-seed MLP mean 0.794), difference +0.013 with a paired-bootstrap 95 % CI [+0.007, +0.020], so XGBoost stays the best model
+- **PCA** (17 components for 90 % variance) and **K-Means** (k = 4, elbow + silhouette): one segment (15 % of customers) subscribes at 1.7x the average rate, and the segments hold on unseen customers
+- **SHAP** (global + per-customer explanations) and a **fairness audit** by age and marital status; the 60+ group is over-targeted, and dropping the sensitive columns does not remove the gaps
+- Saved `mlp.keras`, `mlp_preprocessor.pkl`, `kmeans.pkl`, `part4_metrics.json`, ten `figures/part4_*.png`; write-up in [`docs/PART4_INTERPRETABILITY_FAIRNESS.md`](docs/PART4_INTERPRETABILITY_FAIRNESS.md)
 
 ---
 
@@ -203,11 +210,13 @@ ML_Semester_Project/
 ├── 🧠 saved_models/                    ← trained artifacts, produced by the notebook
 │   ├── preprocessing.pkl
 │   ├── naive_bayes.pkl, decision_tree.pkl                      ← Part 2
-│   └── random_forest.pkl, adaboost.pkl, gradient_boost.pkl     ← Part 3
+│   ├── random_forest.pkl, adaboost.pkl, gradient_boost.pkl     ← Part 3
+│   └── mlp.keras, mlp_preprocessor.pkl, kmeans.pkl             ← Part 4
 ├── 🖼️ figures/                         ← exported chart images
 ├── 📄 docs/
 │   ├── PART1_PROPOSAL.md               ← 1-page Part 1 proposal
 │   ├── PART3_PROGRESS_REPORT.md        ← Part 3 / Week 11 progress report
+│   ├── PART4_INTERPRETABILITY_FAIRNESS.md  ← Part 4 interpretability & fairness discussion
 │   └── ROADMAP.md                      ← full phase-by-phase build plan
 ├── ⚙️ backend/                         ← FastAPI app (built from Phase 2 onward)
 ├── 🖥️ frontend/                        ← Next.js app (built from Phase 0.5 onward)
