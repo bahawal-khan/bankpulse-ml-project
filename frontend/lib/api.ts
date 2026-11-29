@@ -1,3 +1,4 @@
+import { supabase, supabaseConfigured } from "./supabase";
 import type { BatchResult, Customer, ModelInfo, Prediction, SchemaInfo } from "./types";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -6,7 +7,17 @@ export class ApiError extends Error {
   constructor(message: string, public status = 0) { super(message); }
 }
 
-async function request<T>(path: string, init?: RequestInit, timeoutMs = 60000): Promise<T> {
+/** Signed-in users send their Supabase access token so the API can tell who is calling. */
+async function authHeader(): Promise<Record<string, string>> {
+  if (!supabaseConfigured) return {};
+  try {
+    const { data } = await supabase().auth.getSession();
+    return data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {};
+  } catch { return {}; }
+}
+
+async function request<T>(path: string, init?: RequestInit, timeoutMs = 60000, auth = true): Promise<T> {
+  if (auth) init = { ...init, headers: { ...(init?.headers as Record<string, string> | undefined), ...(await authHeader()) } };
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -17,9 +28,11 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 60000): 
         const body = await res.json();
         const d = body?.detail ?? body?.error ?? body;
         if (typeof d === "string") detail = d;
-        else if (Array.isArray(d)) detail = d.map((x: { loc?: string[]; msg?: string }) => `${(x.loc ?? []).slice(1).join(".")}: ${x.msg}`).join("; ");
+        else if (Array.isArray(d)) detail = d.map((x: { field?: string; message?: string }) => `${x.field ?? ""}: ${x.message ?? ""}`).join("; ");
         else if (d?.message) detail = d.message;
       } catch { /* not json */ }
+      if (res.status === 401) detail = "Your session expired. Please sign in again.";
+      if (res.status === 429) detail = "Too many requests. Please wait a minute and try again.";
       throw new ApiError(detail, res.status);
     }
     return (await res.json()) as T;
@@ -30,9 +43,9 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 60000): 
   } finally { clearTimeout(t); }
 }
 
-export const getHealth = () => request<{ status: string; model_loaded: boolean }>("/api/health", undefined, 20000);
-export const getSchema = () => request<SchemaInfo>("/api/schema");
-export const getModel = () => request<ModelInfo>("/api/model");
+export const getHealth = () => request<{ status: string; model_loaded: boolean; auth_required?: boolean }>("/api/health", undefined, 20000, false);
+export const getSchema = () => request<SchemaInfo>("/api/schema", undefined, 60000, false);
+export const getModel = () => request<ModelInfo>("/api/model", undefined, 60000, false);
 export const predictOne = (c: Customer) =>
   request<Prediction>("/api/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(c) });
 export const predictBatch = (file: File) => {

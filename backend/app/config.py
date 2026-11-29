@@ -15,6 +15,22 @@ MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(4 * 1024 * 1024)))   # 
 MEDIUM_CUTOFF = float(os.getenv("MEDIUM_CUTOFF", "0.20"))
 BASE_RATE = 0.117                                            # share of customers who subscribed in the data
 
-CORS_ORIGINS = [o.strip() for o in os.getenv(
-    "CORS_ORIGINS", "http://localhost:3000,https://khanova.tech,https://www.khanova.tech").split(",") if o.strip()]
-CORS_ORIGIN_REGEX = os.getenv("CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app")
+# CORS: only the real frontends. Add more with CORS_ORIGINS="https://a.com,https://b.com". No wildcard by default.
+CORS_ORIGINS = [o.strip().rstrip("/") for o in os.getenv(
+    "CORS_ORIGINS", "http://localhost:3000,https://bankpulse-app.vercel.app").split(",") if o.strip()]
+CORS_ORIGIN_REGEX = os.getenv("CORS_ORIGIN_REGEX") or None     # optional, e.g. for Vercel preview URLs
+
+# Sign-in check. When BOTH are set, /api/predict and /api/predict/batch need a valid Supabase access token
+# (Authorization: Bearer ...). Both values are PUBLIC (project URL + anon key). Leave unset for local work and tests.
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
+SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "")
+
+# CSV safety limits
+MAX_CSV_COLUMNS = int(os.getenv("MAX_CSV_COLUMNS", "60"))
+MAX_HEADER_CHARS = 2000
+MAX_CELL_CHARS = 200
+MAX_REF_CHARS = 64
+
+# Best-effort rate limits per user / IP (per server instance): (requests, seconds)
+RATE_PREDICT = (int(os.getenv("RATE_PREDICT_PER_MIN", "120")), 60)
+RATE_BATCH = (int(os.getenv("RATE_BATCH_PER_MIN", "20")), 60)

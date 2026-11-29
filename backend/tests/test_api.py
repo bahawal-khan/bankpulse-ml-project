@@ -119,7 +119,10 @@ def test_batch_sample_file_roundtrip():
     assert sum(b["summary"]["tier_counts"].values()) == 25
 
 
-def test_cors_preflight_allows_vercel_app():
-    r = client.options("/api/predict", headers={"Origin": "https://bankpulse-demo.vercel.app",
-                                                "Access-Control-Request-Method": "POST"})
-    assert r.headers.get("access-control-allow-origin") == "https://bankpulse-demo.vercel.app"
+def test_cors_preflight_allows_only_our_frontend():
+    ok = client.options("/api/predict", headers={"Origin": "https://bankpulse-app.vercel.app",
+                                                 "Access-Control-Request-Method": "POST"})
+    assert ok.headers.get("access-control-allow-origin") == "https://bankpulse-app.vercel.app"
+    for evil in ("https://evil.vercel.app", "https://evil.com", "http://bankpulse-app.vercel.app"):
+        r = client.options("/api/predict", headers={"Origin": evil, "Access-Control-Request-Method": "POST"})
+        assert r.headers.get("access-control-allow-origin") is None, evil
