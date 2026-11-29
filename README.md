@@ -375,12 +375,12 @@ those gaps need a human to look at them before any campaign decision.
 
 ## 👥 Team
 
-| Name | SAP ID |
-|---|---|
-| Bahawal Khan | 70148648 |
-| Liaqat Fareed | 70149802 |
-| Ali Farooq | 70150406 |
-| Zeeshan Arif | 70146333 |
+| Name |
+|---|
+| Bahawal Khan |
+| Liaqat Fareed |
+| Ali Farooq |
+| Zeeshan Arif |
 
 **Course:** CS-13410 · Introduction to Machine Learning · Fall 2026 · BSCS
 
