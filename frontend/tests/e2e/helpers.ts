@@ -24,7 +24,8 @@ export async function mockSupabase(ctx: BrowserContext, opts: { signedIn?: boole
     const js = (body: unknown, status = 200) => route.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
     if (m === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
     if (u.includes("/auth/v1/user")) return js(USER);
-    if (u.includes("/auth/v1/otp")) return js({});
+    if (u.includes("/auth/v1/otp") || u.includes("/auth/v1/resend")) return js({});
+    if (u.includes("/auth/v1/signup")) return js({ ...USER, identities: [{}] });
     if (u.includes("/auth/v1/verify")) return js(SESSION);
     if (u.includes("/auth/v1/token")) return js(SESSION);
     if (u.includes("dashboard_summary")) return js(empty ? {} : { total_predictions: 1250, total_batches: 4, predicted_subscribe: 310, avg_probability: 0.2412, tier_high: 280, tier_medium: 410, tier_low: 560 });

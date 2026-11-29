@@ -61,6 +61,7 @@ test.describe("authentication", () => {
   test("email code login: send code, enter code, land on dashboard", async ({ page, context }) => {
     const seen = await mockSupabase(context, { signedIn: false });
     await page.goto("/login");
+    await page.getByRole("button", { name: "Email me a sign-in code instead" }).click();
     await page.getByLabel("Email").fill("tester@example.com");
     await page.getByRole("button", { name: /Send code/ }).click();
     await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
@@ -70,11 +71,50 @@ test.describe("authentication", () => {
     await expect(page).toHaveURL(/\/dashboard/);
   });
 
+
+  test("password login is the default and works", async ({ page, context }) => {
+    const seen = await mockSupabase(context, { signedIn: false });
+    await page.goto("/login");
+    await page.getByLabel("Email").fill("tester@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("a-good-password");
+    await page.locator("form").getByRole("button", { name: "Log in" }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+    expect(seen.some((s) => s.url.includes("grant_type=password"))).toBe(true);
+  });
+
+  test("sign up asks for a password, checks it, then confirms the email with a code", async ({ page, context }) => {
+    const seen = await mockSupabase(context, { signedIn: false });
+    await page.goto("/login?mode=signup");
+    await page.getByLabel("Full name").fill("New Person");
+    await page.getByLabel("Email").fill("new@example.com");
+    // too short
+    await page.getByLabel("Password", { exact: true }).fill("short");
+    await page.getByLabel("Confirm password").fill("short");
+    await page.getByRole("button", { name: /Create account/ }).last().click();
+    await expect(page.getByText(/at least 8 characters/).first()).toBeVisible();
+    // mismatch
+    await page.getByLabel("Password", { exact: true }).fill("long-enough-1");
+    await page.getByLabel("Confirm password").fill("different-1");
+    await page.getByRole("button", { name: /Create account/ }).last().click();
+    await expect(page.getByText("The two passwords do not match.")).toBeVisible();
+    expect(seen.some((s) => s.url.includes("/auth/v1/signup"))).toBe(false);
+    // good
+    await page.getByLabel("Confirm password").fill("long-enough-1");
+    await page.getByRole("button", { name: /Create account/ }).last().click();
+    await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+    const call = seen.find((s) => s.url.includes("/auth/v1/signup"))!;
+    expect(call.body).toContain("long-enough-1");
+    expect(call.body).toContain("New Person");
+    await page.getByLabel("Verification code").fill("123456");
+    await page.getByRole("button", { name: /Verify and continue/ }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+    expect(seen.find((s) => s.url.includes("/auth/v1/verify"))!.body).toContain('"type":"signup"');
+  });
+
   test("a wrong password shows one generic message (no account probing)", async ({ page, context }) => {
     await mockSupabase(context, { signedIn: false });
     await context.route("**/auth/v1/token**", (r) => r.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "invalid_grant", error_description: "Invalid login credentials" }) }));
     await page.goto("/login");
-    await page.getByRole("button", { name: "Log in with a password instead" }).click();
     await page.getByLabel("Email").fill("nobody@example.com");
     await page.getByLabel("Password").fill("wrong-password");
     await page.locator("form").getByRole("button", { name: "Log in" }).click();
@@ -85,6 +125,7 @@ test.describe("authentication", () => {
     await mockSupabase(context, { signedIn: false });
     await context.route("**/auth/v1/otp**", (r) => r.fulfill({ status: 422, contentType: "application/json", body: JSON.stringify({ code: 422, error_code: "otp_disabled", msg: "Signups not allowed for otp" }) }));
     await page.goto("/login");
+    await page.getByRole("button", { name: "Email me a sign-in code instead" }).click();
     await page.getByLabel("Email").fill("ghost@example.com");
     await page.getByRole("button", { name: /Send code/ }).click();
     await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
