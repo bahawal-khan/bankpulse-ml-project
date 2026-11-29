@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1255" role="img" aria-labelledby="t d">
+<title id="t">BankPulse user flow</title>
+<desc id="d">Animated isometric flow: open the app, sign up or log in, upload a CSV, score and explain, get a ranked call list.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#131c3a"/></linearGradient>
+<linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c2a4a"/><stop offset="1" stop-color="#121a33"/></linearGradient>
+<linearGradient id="ttl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#818cf8"/></linearGradient>
+<radialGradient id="orb"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#6ee7b7"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></radialGradient>
+<filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+<pattern id="grid" width="48" height="27.7" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)"><path d="M48 0H0V27.7" fill="none" stroke="#fff" stroke-opacity=".045"/></pattern>
+</defs>
+<style>
+text{font-family:Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.float{animation:fl 4.8s ease-in-out infinite alternate}
+@keyframes fl{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.glow{opacity:0;animation:gl 12s ease-in-out infinite}
+@keyframes gl{0%{opacity:0}8%{opacity:.9}22%{opacity:.9}34%{opacity:0}100%{opacity:0}}
+.lab{opacity:.45;animation:lb 12s ease-in-out infinite}
+@keyframes lb{0%{opacity:.45}8%{opacity:1}22%{opacity:1}34%{opacity:.45}100%{opacity:.45}}
+.flow{animation:dash 1.1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-44}}
+.ring{animation:rg 4s ease-in-out infinite}
+@keyframes rg{0%{stroke-dashoffset:132}55%,100%{stroke-dashoffset:34}}
+.bar{transform-box:fill-box;transform-origin:left center;animation:br 4s ease-in-out infinite}
+.b2{animation-delay:.15s}.b3{animation-delay:.3s}.b4{animation-delay:.45s}
+@keyframes br{0%{transform:scaleX(0)}45%,100%{transform:scaleX(1)}}
+.rk{transform-box:fill-box;transform-origin:left center;animation:br 4s ease-in-out infinite}
+.r1{animation-delay:.12s}.r2{animation-delay:.24s}.r3{animation-delay:.36s}.r4{animation-delay:.48s}
+.dg{animation:dgt 4.2s ease-in-out infinite}
+.d1{animation-delay:.25s}.d2{animation-delay:.5s}.d3{animation-delay:.75s}.d4{animation-delay:1s}.d5{animation-delay:1.25s}
+@keyframes dgt{0%,10%{opacity:0}25%,85%{opacity:1}100%{opacity:0}}
+.up{animation:upk 1.6s ease-in-out infinite}
+@keyframes upk{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.drop{animation:dash 1.4s linear infinite}
+.btn{animation:pl 2.4s ease-in-out infinite}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.45}}
+.pt{animation:rise 9s linear infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:0}12%{opacity:.7}100%{transform:translateY(-120px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.float,.glow,.lab,.flow,.ring,.bar,.rk,.dg,.up,.drop,.btn,.pt{animation:none} .glow{opacity:.4} .lab{opacity:1}}
+</style>
+<rect width="600" height="1255" rx="22" fill="url(#bg)"/>
+<rect width="600" height="1255" rx="22" fill="url(#grid)"/>
+<circle class="pt" cx="170" cy="675" r="1.6" fill="#34d399" style="animation-delay:-0.0s"/><circle class="pt" cx="204" cy="1089" r="2.3" fill="#818cf8" style="animation-delay:-0.6s"/><circle class="pt" cx="402" cy="636" r="3.0" fill="#38bdf8" style="animation-delay:-1.1s"/><circle class="pt" cx="496" cy="907" r="1.6" fill="#fbbf24" style="animation-delay:-1.7s"/><circle class="pt" cx="398" cy="928" r="2.3" fill="#34d399" style="animation-delay:-2.2s"/><circle class="pt" cx="212" cy="1008" r="3.0" fill="#818cf8" style="animation-delay:-2.8s"/><circle class="pt" cx="218" cy="388" r="1.6" fill="#38bdf8" style="animation-delay:-3.3s"/><circle class="pt" cx="136" cy="1150" r="2.3" fill="#fbbf24" style="animation-delay:-3.9s"/><circle class="pt" cx="142" cy="992" r="3.0" fill="#34d399" style="animation-delay:-4.4s"/><circle class="pt" cx="428" cy="495" r="1.6" fill="#818cf8" style="animation-delay:-5.0s"/><circle class="pt" cx="486" cy="608" r="2.3" fill="#38bdf8" style="animation-delay:-5.5s"/><circle class="pt" cx="100" cy="783" r="3.0" fill="#fbbf24" style="animation-delay:-6.1s"/><circle class="pt" cx="206" cy="1192" r="1.6" fill="#34d399" style="animation-delay:-6.6s"/><circle class="pt" cx="156" cy="710" r="2.3" fill="#818cf8" style="animation-delay:-7.2s"/><circle class="pt" cx="534" cy="987" r="3.0" fill="#38bdf8" style="animation-delay:-7.7s"/><circle class="pt" cx="532" cy="433" r="1.6" fill="#fbbf24" style="animation-delay:-8.2s"/><circle class="pt" cx="30" cy="1102" r="2.3" fill="#34d399" style="animation-delay:-8.8s"/><circle class="pt" cx="300" cy="990" r="3.0" fill="#818cf8" style="animation-delay:-0.4s"/><text x="34" y="66" font-size="38" font-weight="800" fill="url(#ttl)">BankPulse</text><text x="34" y="98" font-size="19" fill="#94a3b8">From a customer CSV to a ranked call list</text><path d="M165,280 L435,480 L165,680 L435,880 L165,1080" fill="none" stroke="#10b981" stroke-opacity=".25" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path class="flow" d="M165,280 L435,480 L165,680 L435,880 L165,1080" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-dasharray="10 12" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(0 0)"><g class="float" style="animation-delay:0.0s">
+  <ellipse cx="165" cy="375.0" rx="90.535" ry="20" fill="#000" opacity=".35" filter="url(#soft)"/>
+  <polygon points="165,225.0 260.3,280 165,335.0 69.7,280" fill="#10b981" opacity=".55" filter="url(#soft)" class="glow" style="animation-delay:-1.60s"/>
+  <polygon points="69.7,280 165,335.0 165,361.0 69.7,306.0" fill="#0f172a"/><polygon points="260.3,280 165,335.0 165,361.0 260.3,306.0" fill="#1e293b"/>
+  <polygon points="69.7,280 165,335.0 165,361.0 69.7,306.0" fill="#10b981" opacity=".18"/><polygon points="260.3,280 165,335.0 165,361.0 260.3,306.0" fill="#10b981" opacity=".30"/>
+  <polygon points="165,225.0 260.3,280 165,335.0 69.7,280" fill="url(#top)" stroke="#10b981" stroke-width="2" stroke-linejoin="round"/>
+  <g transform="translate(165 280) matrix(0.866 -0.5 0.866 0.5 0 0)">
+<rect x="-40" y="-33" width="84" height="72" rx="7" fill="#0b1020" opacity=".45"/>
+<rect x="-42" y="-36" width="84" height="72" rx="7" fill="#f8fafc"/>
+<rect x="-42" y="-36" width="84" height="12" rx="7" fill="#e2e8f0"/><rect x="-42" y="-30" width="84" height="6" fill="#e2e8f0"/>
+<circle cx="-34" cy="-30" r="2.3" fill="#ef4444"/><circle cx="-27" cy="-30" r="2.3" fill="#f59e0b"/><circle cx="-20" cy="-30" r="2.3" fill="#10b981"/>
+<rect x="-34" y="-16" width="52" height="7" rx="3" fill="#0f172a"/><rect x="-34" y="-5" width="36" height="7" rx="3" fill="#10b981"/>
+<rect x="-34" y="9" width="64" height="4" rx="2" fill="#94a3b8"/><rect x="-34" y="16" width="50" height="4" rx="2" fill="#cbd5e1"/>
+<rect class="btn" x="-34" y="25" width="30" height="9" rx="4.5" fill="#10b981"/></g>
+</g></g>
+<g transform="translate(0 0)"><g class="float" style="animation-delay:-0.9s">
+  <ellipse cx="435" cy="575.0" rx="90.535" ry="20" fill="#000" opacity=".35" filter="url(#soft)"/>
+  <polygon points="435,425.0 530.3,480 435,535.0 339.7,480" fill="#14b8a6" opacity=".55" filter="url(#soft)" class="glow" style="animation-delay:1.40s"/>
+  <polygon points="339.7,480 435,535.0 435,561.0 339.7,506.0" fill="#0f172a"/><polygon points="530.3,480 435,535.0 435,561.0 530.3,506.0" fill="#1e293b"/>
+  <polygon points="339.7,480 435,535.0 435,561.0 339.7,506.0" fill="#14b8a6" opacity=".18"/><polygon points="530.3,480 435,535.0 435,561.0 530.3,506.0" fill="#14b8a6" opacity=".30"/>
+  <polygon points="435,425.0 530.3,480 435,535.0 339.7,480" fill="url(#top)" stroke="#14b8a6" stroke-width="2" stroke-linejoin="round"/>
+  <g transform="translate(435 480) matrix(0.866 -0.5 0.866 0.5 0 0)">
+<rect x="-38" y="-30" width="84" height="48" rx="7" fill="#0b1020" opacity=".45"/>
+<rect x="-42" y="-34" width="84" height="48" rx="7" fill="#f8fafc"/>
+<path d="M-42,-30 L0,-6 L42,-30" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="-14" y="-4" width="28" height="4" rx="2" fill="#cbd5e1"/><rect x="-22" y="3" width="44" height="4" rx="2" fill="#e2e8f0"/>
+<rect x="-42.0" y="20" width="11.5" height="16" rx="3" fill="#f8fafc"/><text class="dg d0" x="-36.2" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">1</text><rect x="-27.5" y="20" width="11.5" height="16" rx="3" fill="#f8fafc"/><text class="dg d1" x="-21.700000000000003" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">2</text><rect x="-13.0" y="20" width="11.5" height="16" rx="3" fill="#f8fafc"/><text class="dg d2" x="-7.200000000000003" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">3</text><rect x="1.5" y="20" width="11.5" height="16" rx="3" fill="#f8fafc"/><text class="dg d3" x="7.299999999999997" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">4</text><rect x="16.0" y="20" width="11.5" height="16" rx="3" fill="#f8fafc"/><text class="dg d4" x="21.799999999999997" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">5</text><rect x="30.5" y="20" width="11.5" height="16" rx="3" fill="#f8fafc"/><text class="dg d5" x="36.3" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">6</text></g>
+</g></g>
+<g transform="translate(0 0)"><g class="float" style="animation-delay:-1.8s">
+  <ellipse cx="165" cy="775.0" rx="90.535" ry="20" fill="#000" opacity=".35" filter="url(#soft)"/>
+  <polygon points="165,625.0 260.3,680 165,735.0 69.7,680" fill="#38bdf8" opacity=".55" filter="url(#soft)" class="glow" style="animation-delay:4.40s"/>
+  <polygon points="69.7,680 165,735.0 165,761.0 69.7,706.0" fill="#0f172a"/><polygon points="260.3,680 165,735.0 165,761.0 260.3,706.0" fill="#1e293b"/>
+  <polygon points="69.7,680 165,735.0 165,761.0 69.7,706.0" fill="#38bdf8" opacity=".18"/><polygon points="260.3,680 165,735.0 165,761.0 260.3,706.0" fill="#38bdf8" opacity=".30"/>
+  <polygon points="165,625.0 260.3,680 165,735.0 69.7,680" fill="url(#top)" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+  <g transform="translate(165 680) matrix(0.866 -0.5 0.866 0.5 0 0)">
+<rect x="-46" y="-42" width="92" height="84" rx="9" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="5 4" class="drop"/>
+<rect x="-22" y="-26" width="48" height="62" rx="6" fill="#0b1020" opacity=".45"/>
+<rect x="-26" y="-30" width="48" height="62" rx="6" fill="#f8fafc"/>
+<text x="-2" y="-2" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1">CSV</text>
+<rect x="-18" y="8" width="32" height="3.5" rx="1.7" fill="#94a3b8"/><rect x="-18" y="15" width="26" height="3.5" rx="1.7" fill="#cbd5e1"/><rect x="-18" y="22" width="30" height="3.5" rx="1.7" fill="#cbd5e1"/>
+<g class="up"><path d="M0,-44 L-9,-33 L-3,-33 L-3,-24 L3,-24 L3,-33 L9,-33 Z" fill="#38bdf8"/></g></g>
+</g></g>
+<g transform="translate(0 0)"><g class="float" style="animation-delay:-2.7s">
+  <ellipse cx="435" cy="975.0" rx="90.535" ry="20" fill="#000" opacity=".35" filter="url(#soft)"/>
+  <polygon points="435,825.0 530.3,880 435,935.0 339.7,880" fill="#818cf8" opacity=".55" filter="url(#soft)" class="glow" style="animation-delay:7.40s"/>
+  <polygon points="339.7,880 435,935.0 435,961.0 339.7,906.0" fill="#0f172a"/><polygon points="530.3,880 435,935.0 435,961.0 530.3,906.0" fill="#1e293b"/>
+  <polygon points="339.7,880 435,935.0 435,961.0 339.7,906.0" fill="#818cf8" opacity=".18"/><polygon points="530.3,880 435,935.0 435,961.0 530.3,906.0" fill="#818cf8" opacity=".30"/>
+  <polygon points="435,825.0 530.3,880 435,935.0 339.7,880" fill="url(#top)" stroke="#818cf8" stroke-width="2" stroke-linejoin="round"/>
+  <g transform="translate(435 880) matrix(0.866 -0.5 0.866 0.5 0 0)">
+<rect x="-44" y="-30" width="92" height="76" rx="8" fill="#0b1020" opacity=".45"/>
+<rect x="-46" y="-34" width="92" height="76" rx="8" fill="#f8fafc"/>
+<circle cx="-18" cy="-8" r="21" fill="none" stroke="#e2e8f0" stroke-width="8"/>
+<circle class="ring" cx="-18" cy="-8" r="21" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-dasharray="132" transform="rotate(-90 -18 -8)"/>
+<text x="-18" y="-4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">74%</text>
+<rect class="bar b1" x="10" y="-26" width="30" height="7" rx="3" fill="#10b981"/><rect class="bar b2" x="10" y="-14" width="20" height="7" rx="3" fill="#10b981"/>
+<rect class="bar b3" x="10" y="-2" width="26" height="7" rx="3" fill="#ef4444"/><rect class="bar b4" x="10" y="10" width="12" height="7" rx="3" fill="#ef4444"/>
+<rect x="-38" y="24" width="76" height="12" rx="6" fill="#d1fae5"/><text x="0" y="33" text-anchor="middle" font-size="8.5" font-weight="700" fill="#047857">High priority</text></g>
+</g></g>
+<g transform="translate(0 0)"><g class="float" style="animation-delay:-3.6s">
+  <ellipse cx="165" cy="1175.0" rx="90.535" ry="20" fill="#000" opacity=".35" filter="url(#soft)"/>
+  <polygon points="165,1025.0 260.3,1080 165,1135.0 69.7,1080" fill="#f59e0b" opacity=".55" filter="url(#soft)" class="glow" style="animation-delay:10.40s"/>
+  <polygon points="69.7,1080 165,1135.0 165,1161.0 69.7,1106.0" fill="#0f172a"/><polygon points="260.3,1080 165,1135.0 165,1161.0 260.3,1106.0" fill="#1e293b"/>
+  <polygon points="69.7,1080 165,1135.0 165,1161.0 69.7,1106.0" fill="#f59e0b" opacity=".18"/><polygon points="260.3,1080 165,1135.0 165,1161.0 260.3,1106.0" fill="#f59e0b" opacity=".30"/>
+  <polygon points="165,1025.0 260.3,1080 165,1135.0 69.7,1080" fill="url(#top)" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"/>
+  <g transform="translate(165 1080) matrix(0.866 -0.5 0.866 0.5 0 0)">
+<rect x="-46" y="-39" width="92" height="94" rx="8" fill="#0b1020" opacity=".45"/>
+<rect x="-48" y="-42" width="92" height="94" rx="8" fill="#f8fafc"/>
+<circle cx="-40" cy="-34" r="4.6" fill="#f59e0b"/><text x="-40" y="-31.4" text-anchor="middle" font-size="6.5" font-weight="800" fill="#fff">1</text><rect class="rk r0" x="-31" y="-38" width="66" height="8" rx="4" fill="#10b981"/><circle cx="-40" cy="-21" r="4.6" fill="#f59e0b"/><text x="-40" y="-18.4" text-anchor="middle" font-size="6.5" font-weight="800" fill="#fff">2</text><rect class="rk r1" x="-31" y="-25" width="54" height="8" rx="4" fill="#10b981"/><circle cx="-40" cy="-8" r="4.6" fill="#f59e0b"/><text x="-40" y="-5.4" text-anchor="middle" font-size="6.5" font-weight="800" fill="#fff">3</text><rect class="rk r2" x="-31" y="-12" width="42" height="8" rx="4" fill="#10b981"/><circle cx="-40" cy="5" r="4.6" fill="#f59e0b"/><text x="-40" y="7.6" text-anchor="middle" font-size="6.5" font-weight="800" fill="#fff">4</text><rect class="rk r3" x="-31" y="1" width="30" height="8" rx="4" fill="#10b981"/><circle cx="-40" cy="18" r="4.6" fill="#f59e0b"/><text x="-40" y="20.6" text-anchor="middle" font-size="6.5" font-weight="800" fill="#fff">5</text><rect class="rk r4" x="-31" y="14" width="20" height="8" rx="4" fill="#10b981"/>
+<rect x="-40" y="30" width="34" height="16" rx="4" fill="#ef4444"/><text x="-23" y="41.5" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">PDF</text>
+<rect x="-1" y="30" width="34" height="16" rx="4" fill="#3b82f6"/><text x="16" y="41.5" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">WORD</text></g>
+</g></g>
+<g class="lab" style="animation-delay:-1.60s">
+  <rect x="265" y="242" width="300" height="66" rx="14" fill="#0f172a" stroke="#10b981" stroke-opacity=".55" stroke-width="1.5"/>
+  <circle cx="295" cy="275.0" r="18" fill="#10b981"/>
+  <text x="295" y="282.7" text-anchor="middle" font-size="22" font-weight="800" fill="#06101f">1</text>
+  <text x="327" y="272.0" font-size="22" font-weight="700" fill="#f8fafc">Open the app</text>
+  <text x="327" y="294.0" font-size="16" fill="#94a3b8">Public landing page</text>
+</g>
+<g class="lab" style="animation-delay:1.40s">
+  <rect x="35" y="442" width="300" height="66" rx="14" fill="#0f172a" stroke="#14b8a6" stroke-opacity=".55" stroke-width="1.5"/>
+  <circle cx="65" cy="475.0" r="18" fill="#14b8a6"/>
+  <text x="65" y="482.7" text-anchor="middle" font-size="22" font-weight="800" fill="#06101f">2</text>
+  <text x="97" y="472.0" font-size="22" font-weight="700" fill="#f8fafc">Sign up or log in</text>
+  <text x="97" y="494.0" font-size="16" fill="#94a3b8">Password + email code</text>
+</g>
+<g class="lab" style="animation-delay:4.40s">
+  <rect x="265" y="642" width="300" height="66" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-opacity=".55" stroke-width="1.5"/>
+  <circle cx="295" cy="675.0" r="18" fill="#38bdf8"/>
+  <text x="295" y="682.7" text-anchor="middle" font-size="22" font-weight="800" fill="#06101f">3</text>
+  <text x="327" y="672.0" font-size="22" font-weight="700" fill="#f8fafc">Upload a CSV</text>
+  <text x="327" y="694.0" font-size="16" fill="#94a3b8">Or score one customer</text>
+</g>
+<g class="lab" style="animation-delay:7.40s">
+  <rect x="35" y="842" width="300" height="66" rx="14" fill="#0f172a" stroke="#818cf8" stroke-opacity=".55" stroke-width="1.5"/>
+  <circle cx="65" cy="875.0" r="18" fill="#818cf8"/>
+  <text x="65" y="882.7" text-anchor="middle" font-size="22" font-weight="800" fill="#06101f">4</text>
+  <text x="97" y="872.0" font-size="22" font-weight="700" fill="#f8fafc">Score and explain</text>
+  <text x="97" y="894.0" font-size="16" fill="#94a3b8">XGBoost + SHAP reasons</text>
+</g>
+<g class="lab" style="animation-delay:10.40s">
+  <rect x="265" y="1042" width="300" height="66" rx="14" fill="#0f172a" stroke="#f59e0b" stroke-opacity=".55" stroke-width="1.5"/>
+  <circle cx="295" cy="1075.0" r="18" fill="#f59e0b"/>
+  <text x="295" y="1082.7" text-anchor="middle" font-size="22" font-weight="800" fill="#06101f">5</text>
+  <text x="327" y="1072.0" font-size="22" font-weight="700" fill="#f8fafc">Get the call list</text>
+  <text x="327" y="1094.0" font-size="16" fill="#94a3b8">Ranked, PDF and Word</text>
+</g><g><circle r="22" fill="url(#orb)"><animateMotion dur="12s" repeatCount="indefinite" path="M165,280 L435,480 L165,680 L435,880 L165,1080" calcMode="linear"/></circle><circle r="6" fill="#fff"><animateMotion dur="12s" repeatCount="indefinite" path="M165,280 L435,480 L165,680 L435,880 L165,1080" calcMode="linear"/></circle></g><text x="300.0" y="1229" text-anchor="middle" font-size="17" fill="#64748b">Live demo: bankpulse-app.vercel.app</text></svg>
