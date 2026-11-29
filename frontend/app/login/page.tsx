@@ -26,8 +26,10 @@ function LoginInner() {
   const [err, setErr] = useState("");
   const [info, setInfo] = useState("");
   const [cool, setCool] = useState(0);
-  const [usePw, setUsePw] = useState(false);
+  const [usePw, setUsePw] = useState(true);
   const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [flow, setFlow] = useState<"login" | "signup">("login");
 
   useEffect(() => { if (!loading && user) router.replace("/dashboard"); }, [user, loading, router]);
   useEffect(() => {
@@ -41,12 +43,10 @@ function LoginInner() {
 
   async function sendCode(e?: React.FormEvent) {
     e?.preventDefault(); setErr(""); setInfo("");
-    if (mode === "signup" && !name.trim()) { setErr("Please enter your name."); return; }
+    if (flow === "signup") { await resendSignup(); return; }
+    setFlow("login");
     setBusy(true);
-    const { error } = await supabase().auth.signInWithOtp({
-      email: email.trim(),
-      options: { shouldCreateUser: mode === "signup", data: mode === "signup" ? { full_name: name.trim(), company_name: company.trim() } : undefined },
-    });
+    const { error } = await supabase().auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } });
     setBusy(false);
     if (error) {
       const m = error.message.toLowerCase();
@@ -63,6 +63,39 @@ function LoginInner() {
     setStep("code"); setCool(45); setInfo(`We sent a 6-digit code to ${email.trim()}. Enter it below. It can take a minute to arrive. Check spam too.`);
   }
 
+  async function resendSignup() {
+    setBusy(true);
+    const { error } = await supabase().auth.resend({ type: "signup", email: email.trim() });
+    setBusy(false);
+    if (error) { setErr((error.message.toLowerCase().includes("rate") || error.status === 429) ? "Too many requests. Please wait a minute and try again." : "Could not send the code. Please try again."); return; }
+    setCool(45); setInfo(`We sent a new 6-digit code to ${email.trim()}. Check spam too.`);
+  }
+
+  async function signUp(e: React.FormEvent) {
+    e.preventDefault(); setErr(""); setInfo("");
+    if (!name.trim()) { setErr("Please enter your name."); return; }
+    if (pw.length < 8) { setErr("Choose a password of at least 8 characters."); return; }
+    if (pw.length > 72) { setErr("Password is too long (maximum 72 characters)."); return; }
+    if (pw !== pw2) { setErr("The two passwords do not match."); return; }
+    setBusy(true);
+    const { data, error } = await supabase().auth.signUp({
+      email: email.trim(), password: pw,
+      options: { data: { full_name: name.trim(), company_name: company.trim() } },
+    });
+    setBusy(false);
+    if (error) {
+      const m = error.message.toLowerCase();
+      if (m.includes("rate") || error.status === 429) setErr("Too many requests. Please wait a minute and try again.");
+      else if (m.includes("password")) setErr("That password is too weak. Use at least 8 characters with letters and numbers.");
+      else setErr("Could not create the account. Please check the details and try again.");
+      return;
+    }
+    if (data.session) { router.replace("/dashboard"); return; }
+    // Same message whether or not the email is already registered (no account probing).
+    setFlow("signup"); setStep("code"); setCool(45);
+    setInfo(`If ${email.trim()} is new, a 6-digit code is on its way to confirm it. Already have an account? Go back and log in.`);
+  }
+
   async function signInPw(e: React.FormEvent) {
     e.preventDefault(); setErr(""); setBusy(true);
     const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password: pw });
@@ -74,7 +107,7 @@ function LoginInner() {
   async function verify(e: React.FormEvent) {
     e.preventDefault(); setErr("");
     setBusy(true);
-    const { error } = await supabase().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: "email" });
+    const { error } = await supabase().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: flow === "signup" ? "signup" : "email" });
     setBusy(false);
     if (error) { setErr("That code is wrong or has expired. Request a new one."); return; }
     router.replace("/dashboard");
@@ -91,7 +124,7 @@ function LoginInner() {
           <h2 className="text-4xl font-extrabold leading-tight">
             <Typewriter phrases={["Rank customers. Call smarter.", "Understand every score.", "Turn a CSV into a call list."]} pause={2200} />
           </h2>
-          <p className="mt-4 max-w-md text-white/80">Sign in with a one-time code. No password to remember, nothing to leak.</p>
+          <p className="mt-4 max-w-md text-white/80">Log in with your password, or with a one-time code sent to your email.</p>
           <ul className="mt-8 space-y-3 text-sm">
             {["Private workspace with row-level security", "Explainable predictions, powered by SHAP", "Reports in PDF and Word"].map((t) => <li key={t} className="flex items-center gap-2"><ShieldCheck size={16} />{t}</li>)}
           </ul>
@@ -109,13 +142,13 @@ function LoginInner() {
               {step === "email" ? (
                 <>
                   <h1 className="text-3xl font-bold tracking-tight">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
-                  <p className="mt-2 text-sm text-mute">{mode === "login" ? "Enter your email and we will send you a sign-in code." : "Tell us who you are, then confirm your email with a one-time code."}</p>
+                  <p className="mt-2 text-sm text-mute">{mode === "login" ? "Log in with your email and password." : "Tell us who you are and choose a password. We will confirm your email with a one-time code."}</p>
                   <div className="mt-6 grid grid-cols-2 rounded-xl border border-line bg-surface2 p-1 text-sm font-semibold">
                     {(["login", "signup"] as const).map((m) => (
-                      <button key={m} type="button" onClick={() => { setMode(m); setErr(""); }} className={cn("rounded-lg py-2 transition", mode === m ? "bg-surface shadow text-ink" : "text-mute hover:text-ink")}>{m === "login" ? "Log in" : "Create account"}</button>
+                      <button key={m} type="button" onClick={() => { setMode(m); setErr(""); setPw(""); setPw2(""); }} className={cn("rounded-lg py-2 transition", mode === m ? "bg-surface shadow text-ink" : "text-mute hover:text-ink")}>{m === "login" ? "Log in" : "Create account"}</button>
                     ))}
                   </div>
-                  <form onSubmit={usePw && mode === "login" ? signInPw : sendCode} className="mt-6 space-y-4">
+                  <form onSubmit={mode === "signup" ? signUp : usePw ? signInPw : sendCode} className="mt-6 space-y-4">
                     {mode === "signup" && (
                       <>
                         <div><label className="label" htmlFor="name">Full name</label>
@@ -126,18 +159,22 @@ function LoginInner() {
                     )}
                     <div><label className="label" htmlFor="email">Email</label>
                       <div className="relative"><Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-mute" /><input id="email" type="email" required className="input pl-10" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></div></div>
-                    {err && <Notice tone="bad">{err}</Notice>}
-                    {usePw && mode === "login" && (
+                    {(mode === "signup" || usePw) && (
                       <div><label className="label" htmlFor="pw">Password</label>
-                        <div className="relative"><KeyRound size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-mute" /><input id="pw" type="password" required className="input pl-10" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Your password" autoComplete="current-password" /></div></div>
+                        <div className="relative"><KeyRound size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-mute" /><input id="pw" type="password" required maxLength={72} className="input pl-10" value={pw} onChange={(e) => setPw(e.target.value)} placeholder={mode === "signup" ? "At least 8 characters" : "Your password"} autoComplete={mode === "signup" ? "new-password" : "current-password"} /></div></div>
                     )}
-                    <button className="btn-primary w-full py-3" disabled={busy || !supabaseConfigured || !email || (usePw && mode === "login" && !pw)}>{busy ? <Loader2 className="animate-spin" size={18} /> : usePw && mode === "login" ? <>Log in <ArrowRight size={16} /></> : <>Send code <ArrowRight size={16} /></>}</button>
-                    {mode === "login" && <button type="button" onClick={() => { setUsePw(!usePw); setErr(""); }} className="w-full text-center text-sm text-mute hover:text-ink">{usePw ? "Use an email code instead" : "Log in with a password instead"}</button>}
+                    {mode === "signup" && (
+                      <div><label className="label" htmlFor="pw2">Confirm password</label>
+                        <div className="relative"><KeyRound size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-mute" /><input id="pw2" type="password" required maxLength={72} className="input pl-10" value={pw2} onChange={(e) => setPw2(e.target.value)} placeholder="Type it again" autoComplete="new-password" /></div></div>
+                    )}
+                    {err && <Notice tone="bad">{err}</Notice>}
+                    <button className="btn-primary w-full py-3" disabled={busy || !supabaseConfigured || !email || ((usePw || mode === "signup") && !pw) || (mode === "signup" && !pw2)}>{busy ? <Loader2 className="animate-spin" size={18} /> : mode === "signup" ? <>Create account <ArrowRight size={16} /></> : usePw ? <>Log in <ArrowRight size={16} /></> : <>Send code <ArrowRight size={16} /></>}</button>
+                    {mode === "login" && <button type="button" onClick={() => { setUsePw(!usePw); setErr(""); setPw(""); }} className="w-full text-center text-sm text-mute hover:text-ink">{usePw ? "Email me a sign-in code instead" : "Log in with a password instead"}</button>}
                   </form>
                 </>
               ) : (
                 <>
-                  <button onClick={() => { setStep("email"); setCode(""); setErr(""); }} className="mb-4 inline-flex items-center gap-1 text-sm text-mute hover:text-ink"><ArrowLeft size={15} /> Change email</button>
+                  <button onClick={() => { setStep("email"); setCode(""); setErr(""); setFlow("login"); if (flow === "signup") setMode("login"); }} className="mb-4 inline-flex items-center gap-1 text-sm text-mute hover:text-ink"><ArrowLeft size={15} /> Change email</button>
                   <h1 className="text-3xl font-bold tracking-tight">Check your email</h1>
                   <p className="mt-2 text-sm text-mute">{info}</p>
                   <form onSubmit={verify} className="mt-6 space-y-4">
