@@ -1,0 +1,3 @@
+age,job,marital,education,default,balance,housing,loan,contact,day,month,campaign,pdays,previous,poutcome,customer_id
+41,management,married,tertiary,no,1500,no,no,cellular,15,may,2,-1,0,unknown,"<img src=x onerror=window.__xss=1>"
+41,management,married,tertiary,no,1500,no,no,cellular,15,may,2,-1,0,unknown,"=HYPERLINK(""http://evil.example"",""click"")"

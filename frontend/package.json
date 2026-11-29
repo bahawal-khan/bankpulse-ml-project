@@ -6,14 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:all": "vitest run && playwright test"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
     "clsx": "^2.1.1",
     "docx": "^9.0.0",
     "framer-motion": "^12.0.0",
-    "jspdf": "^3.0.0",
+    "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.0",
     "lucide-react": "^0.468.0",
     "next": "^16.0.0",
@@ -23,12 +26,14 @@
     "recharts": "^3.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.50.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "vitest": "^5.1.2"
   }
 }

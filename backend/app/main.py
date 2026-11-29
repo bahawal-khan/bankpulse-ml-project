@@ -1,12 +1,11 @@
 """BankPulse API. All routes live under /api so the same app works locally and on Vercel."""
 import io
-import platform
+import re
 from typing import List, Optional
 
 import pandas as pd
-import sklearn
-import xgboost
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import ValidationError
@@ -14,6 +13,7 @@ from pydantic import ValidationError
 from app import config
 from app.schemas import (ALL_FEATURES, CATEGORICAL_FEATURES, CONTACT, EDUCATION, JOBS, MARITAL, MONTHS,
                          NUMERIC_FEATURES, POUTCOME, YES_NO, BatchResult, Customer, Prediction)
+from app.security import auth_enabled, guard_batch, guard_predict
 from app.services.predictor import ModelNotAvailable, get_predictor
 
 app = FastAPI(title="BankPulse API", version=config.API_VERSION,
@@ -21,7 +21,35 @@ app = FastAPI(title="BankPulse API", version=config.API_VERSION,
               docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
 
 app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_origin_regex=config.CORS_ORIGIN_REGEX,
-                   allow_methods=["*"], allow_headers=["*"], allow_credentials=False)
+                   allow_methods=["GET", "POST", "OPTIONS"], allow_headers=["Authorization", "Content-Type"],
+                   allow_credentials=False, max_age=600)
+
+
+@app.middleware("http")
+async def _security_middleware(request: Request, call_next):
+    """Reject oversized bodies early and add defensive response headers."""
+    cl = request.headers.get("content-length")
+    if request.method == "POST" and cl and cl.isdigit() and int(cl) > config.MAX_UPLOAD_BYTES + 65536:
+        return JSONResponse(status_code=413, content={"detail": "Request body too large"})
+    resp = await call_next(request)
+    h = resp.headers
+    h["X-Content-Type-Options"] = "nosniff"
+    h["X-Frame-Options"] = "DENY"
+    h["Referrer-Policy"] = "no-referrer"
+    h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    if request.url.path.startswith("/api/predict"):
+        h["Cache-Control"] = "no-store"
+    if not request.url.path.startswith("/api/docs"):
+        h["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+    return resp
+
+
+@app.exception_handler(RequestValidationError)
+async def _validation_error(_, exc: RequestValidationError):
+    """Short, safe messages. Never echo the submitted values back (also fixes a crash on NaN input)."""
+    errs = [{"field": ".".join(str(x) for x in e.get("loc", ())[1:]) or "body", "message": str(e.get("msg", "invalid"))[:200]}
+            for e in exc.errors()[:20]]
+    return JSONResponse(status_code=422, content={"detail": errs})
 
 
 @app.exception_handler(ModelNotAvailable)
@@ -33,10 +61,9 @@ async def _model_missing(_, exc: ModelNotAvailable):
 @app.get("/api/health", tags=["meta"])
 def health():
     p = get_predictor()
-    return {"status": "ok" if p.ready else "degraded", "model_loaded": p.ready, "error": p.error, "files": p.files,
-            "api_version": config.API_VERSION,
-            "versions": {"python": platform.python_version(), "scikit-learn": sklearn.__version__,
-                         "xgboost": xgboost.__version__, "pandas": pd.__version__}}
+    # Deliberately minimal: no library versions, file names or error text for outsiders to use.
+    return {"status": "ok" if p.ready else "degraded", "model_loaded": p.ready, "api_version": config.API_VERSION,
+            "auth_required": auth_enabled()}
 
 
 @app.get("/api/schema", tags=["meta"])
@@ -68,7 +95,7 @@ def sample_csv():
 
 
 # ------------------------------------------------------------------------------ prediction
-@app.post("/api/predict", response_model=Prediction, tags=["predict"])
+@app.post("/api/predict", response_model=Prediction, tags=["predict"], dependencies=[Depends(guard_predict)])
 def predict(customer: Customer):
     """Score ONE customer and explain the score (top feature contributions)."""
     return get_predictor().predict_one(customer.model_dump())
@@ -83,20 +110,39 @@ def _num(v: str):
         return v
 
 
+_CTRL = re.compile(r"[\x00-\x1f\x7f]")
+
+
 def _read_csv(raw: bytes) -> pd.DataFrame:
+    """Parse with the fast C engine and hard limits. (The old auto-detecting parser could be frozen by a 1 MB file.)"""
     try:
-        df = pd.read_csv(io.BytesIO(raw), sep=None, engine="python", dtype=str, keep_default_na=False,
-                         encoding="utf-8-sig")
-    except Exception as exc:
-        raise HTTPException(422, f"Could not read the file as CSV: {exc}")
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise HTTPException(422, "The file is not valid UTF-8 text. Save it as CSV (UTF-8).")
+    if "\x00" in text:
+        raise HTTPException(422, "The file does not look like a CSV")
+    # a header line that never ends (or has thousands of columns) is an attack or a wrong file
+    head = text.split("\n", 1)[0].rstrip("\r")
+    if len(head) > config.MAX_HEADER_CHARS:
+        raise HTTPException(422, "The header line is too long. Is this really a CSV file?")
+    sep = max((",", ";", "\t"), key=head.count)
+    if len(head.split(sep)) > config.MAX_CSV_COLUMNS:
+        raise HTTPException(422, f"Too many columns (limit {config.MAX_CSV_COLUMNS})")
+    if text.count("\n") > config.MAX_BATCH_ROWS + 5:
+        raise HTTPException(413, f"Too many rows; the limit is {config.MAX_BATCH_ROWS}")
+    try:
+        df = pd.read_csv(io.StringIO(text), sep=sep, engine="c", dtype=str, keep_default_na=False,
+                         nrows=config.MAX_BATCH_ROWS + 1)
+    except Exception:
+        raise HTTPException(422, "Could not read the file as CSV. Check the separator and quotes.")
     df.columns = [str(c).strip().strip('"').lower() for c in df.columns]
     return df
 
 
-@app.post("/api/predict/batch", response_model=BatchResult, tags=["predict"])
+@app.post("/api/predict/batch", response_model=BatchResult, tags=["predict"], dependencies=[Depends(guard_batch)])
 async def predict_batch(file: UploadFile = File(..., description="CSV with the 15 customer columns (',' or ';' separated)")):
     """Score many customers from a CSV. Invalid rows are reported, valid rows are still scored."""
-    raw = await file.read()
+    raw = await file.read(config.MAX_UPLOAD_BYTES + 1)           # never load more than the limit into memory
     if len(raw) > config.MAX_UPLOAD_BYTES:
         raise HTTPException(413, f"File too large (max {config.MAX_UPLOAD_BYTES // (1024 * 1024)} MB)")
     if not raw.strip():
@@ -117,9 +163,16 @@ async def predict_batch(file: UploadFile = File(..., description="CSV with the 1
     errors: List[dict] = []
     for i, row in enumerate(df.to_dict("records"), start=1):
         rec = {}
+        too_long = False
         for f in ALL_FEATURES:
             v = str(row[f]).strip().strip('"')
+            if len(v) > config.MAX_CELL_CHARS:
+                too_long = True
+                break
             rec[f] = _num(v) if f in NUMERIC_FEATURES else v.lower()
+        if too_long:
+            errors.append({"row": i, "error": "a value is far too long"})
+            continue
         try:
             records.append(Customer.model_validate(rec).model_dump())
             valid_idx.append(i)
@@ -131,7 +184,7 @@ async def predict_batch(file: UploadFile = File(..., description="CSV with the 1
     if records:
         scored = get_predictor().predict_many(pd.DataFrame(records)[ALL_FEATURES])
         for i, s in zip(valid_idx, scored):
-            ref: Optional[str] = str(df.iloc[i - 1][ref_col]).strip() if ref_col else None
+            ref: Optional[str] = _CTRL.sub("", str(df.iloc[i - 1][ref_col])).strip()[:config.MAX_REF_CHARS] if ref_col else None
             rows.append({"row": i, "ref": ref or None, **s})
         summary_rows = scored
 

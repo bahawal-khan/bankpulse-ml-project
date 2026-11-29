@@ -31,9 +31,11 @@ function LoginInner() {
 
   useEffect(() => { if (!loading && user) router.replace("/dashboard"); }, [user, loading, router]);
   useEffect(() => {
-    const h = window.location.hash + window.location.search;
-    const m = h.match(/error_description=([^&]+)/);
-    if (m) setErr(decodeURIComponent(m[1].replace(/\+/g, " ")) + " (request a fresh link)");
+    // Supabase puts a failure reason in the URL when a link fails. Show a short, plain-text version.
+    const m = (window.location.hash + window.location.search).match(/error_description=([^&]+)/);
+    if (m) {
+      try { setErr(decodeURIComponent(m[1].replace(/\+/g, " ")).slice(0, 140) + ". Please request a new code."); } catch { /* ignore bad encoding */ }
+    }
   }, []);
   useEffect(() => { if (cool <= 0) return; const t = setTimeout(() => setCool(cool - 1), 1000); return () => clearTimeout(t); }, [cool]);
 
@@ -43,14 +45,19 @@ function LoginInner() {
     setBusy(true);
     const { error } = await supabase().auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/dashboard`, shouldCreateUser: mode === "signup", data: mode === "signup" ? { full_name: name.trim(), company_name: company.trim() } : undefined },
+      options: { shouldCreateUser: mode === "signup", data: mode === "signup" ? { full_name: name.trim(), company_name: company.trim() } : undefined },
     });
     setBusy(false);
     if (error) {
       const m = error.message.toLowerCase();
-      if (m.includes("signups not allowed") || m.includes("not found")) setErr("No account with this email yet. Switch to “Create account”.");
-      else if (m.includes("rate") || error.status === 429) setErr("Too many requests. Please wait a minute and try again.");
-      else setErr(error.message);
+      if (m.includes("signups not allowed") || m.includes("not found")) {
+        // Do not reveal whether an account exists (prevents probing for registered emails): behave as if the code was sent.
+        setStep("code"); setCool(45);
+        setInfo(`If ${email.trim()} has an account, a 6-digit code is on its way. No email after a few minutes? Check the address or use “Create account”.`);
+        return;
+      }
+      if (m.includes("rate") || error.status === 429) setErr("Too many requests. Please wait a minute and try again.");
+      else setErr("Could not send the code. Please try again.");
       return;
     }
     setStep("code"); setCool(45); setInfo(`We sent a 6-digit code to ${email.trim()}. Enter it below. It can take a minute to arrive. Check spam too.`);
@@ -60,7 +67,7 @@ function LoginInner() {
     e.preventDefault(); setErr(""); setBusy(true);
     const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password: pw });
     setBusy(false);
-    if (error) { setErr(error.message); return; }
+    if (error) { setErr("Wrong email or password."); return; }
     router.replace("/dashboard");
   }
 
@@ -69,7 +76,7 @@ function LoginInner() {
     setBusy(true);
     const { error } = await supabase().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: "email" });
     setBusy(false);
-    if (error) { setErr(error.message.toLowerCase().includes("expired") ? "That code is wrong or has expired. Request a new one." : error.message); return; }
+    if (error) { setErr("That code is wrong or has expired. Request a new one."); return; }
     router.replace("/dashboard");
   }
 
@@ -125,7 +132,7 @@ function LoginInner() {
                         <div className="relative"><KeyRound size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-mute" /><input id="pw" type="password" required className="input pl-10" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Your password" autoComplete="current-password" /></div></div>
                     )}
                     <button className="btn-primary w-full py-3" disabled={busy || !supabaseConfigured || !email || (usePw && mode === "login" && !pw)}>{busy ? <Loader2 className="animate-spin" size={18} /> : usePw && mode === "login" ? <>Log in <ArrowRight size={16} /></> : <>Send code <ArrowRight size={16} /></>}</button>
-                    {mode === "login" && <button type="button" onClick={() => { setUsePw(!usePw); setErr(""); }} className="w-full text-center text-sm text-mute hover:text-ink">{usePw ? "Use an email link instead" : "Log in with a password instead"}</button>}
+                    {mode === "login" && <button type="button" onClick={() => { setUsePw(!usePw); setErr(""); }} className="w-full text-center text-sm text-mute hover:text-ink">{usePw ? "Use an email code instead" : "Log in with a password instead"}</button>}
                   </form>
                 </>
               ) : (

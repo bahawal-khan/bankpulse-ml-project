@@ -82,7 +82,7 @@ export function ProbabilityHistogram({ probs, threshold, height = 240 }: { probs
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={bins} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
           <CartesianGrid stroke={c.grid} strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey="range" tick={{ fill: c.text, fontSize: 10 }} axisLine={false} tickLine={false} interval={0} />
+          <XAxis dataKey="range" tick={{ fill: c.text, fontSize: 10 }} axisLine={false} tickLine={false} interval={0} tickFormatter={(v) => { const a = String(v).split("-")[0]; return a.endsWith("%") ? a : a + "%"; }} />
           <YAxis tick={{ fill: c.text, fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
           <Tooltip content={<Tip fmt={(v) => `${v} customers`} />} cursor={{ fill: c.grid, opacity: 0.4 }} />
           <Bar dataKey="count" name="Customers" radius={[6, 6, 0, 0]} animationDuration={900}>
@@ -136,7 +136,7 @@ export function SegmentBars({ data, height = 240 }: { data: { segment: number; c
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={rows} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
           <CartesianGrid stroke={c.grid} strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey="name" tick={{ fill: c.text, fontSize: 11 }} axisLine={false} tickLine={false} />
+          <XAxis dataKey="name" tick={{ fill: c.text, fontSize: 10 }} axisLine={false} tickLine={false} interval={0} />
           <YAxis yAxisId="l" tick={{ fill: c.text, fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
           {rows.some((r) => r.avg !== undefined) && <YAxis yAxisId="r" orientation="right" tick={{ fill: c.text, fontSize: 11 }} axisLine={false} tickLine={false} unit="%" />}
           <Tooltip content={<Tip />} cursor={{ fill: c.grid, opacity: 0.4 }} />
