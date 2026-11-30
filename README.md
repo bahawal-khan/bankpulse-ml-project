@@ -28,7 +28,7 @@
 ### ✨ See how it flows
 
 <picture>
-  <source media="(max-width: 700px)" srcset="docs/assets/flow-mobile.svg">
+  <source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/bahawal-khan/bankpulse-ml-project/main/docs/assets/flow-mobile.svg">
   <img src="docs/assets/flow-desktop.svg" alt="Animated isometric flow of BankPulse: open the app, sign up or log in, upload a CSV, score and explain, get a ranked call list" width="100%">
 </picture>
 
@@ -224,7 +224,6 @@ flowchart TD
 - Tuned with `GridSearchCV` and `RandomizedSearchCV` on the training split only; the test set is scored once
 - Best model: **XGBoost, test ROC-AUC 0.809** (Part 2 tree 0.764); Random Forest 0.799, AdaBoost 0.794, linear models 0.773
 - Out-of-fold **threshold tuning** for the imbalanced target; L1 vs L2 sparsity demonstrated
-- Progress report: [`docs/PART3_PROGRESS_REPORT.md`](docs/PART3_PROGRESS_REPORT.md)
 
 </details>
 
@@ -235,7 +234,6 @@ flowchart TD
 - **MLP vs XGBoost** on the same test set: AUC 0.795 vs 0.808; paired-bootstrap 95 % CI of the gap [+0.007, +0.020], so XGBoost stays the best model
 - **PCA** (17 components for 90 % variance) and **K-Means** (k = 4, elbow + silhouette): one segment (15 % of customers) subscribes at 1.7x the average rate, and the segments hold on unseen customers
 - **SHAP** (global and per-customer) and a **fairness audit** by age and marital status; the 60+ group is over-targeted, and dropping the sensitive columns does not remove the gaps
-- Write-up: [`docs/PART4_INTERPRETABILITY_FAIRNESS.md`](docs/PART4_INTERPRETABILITY_FAIRNESS.md)
 
 </details>
 
@@ -358,7 +356,7 @@ bankpulse-ml-project/
 │   ├── app/ · components/ · lib/       ← pages, UI, API + Supabase clients
 │   └── tests/                          ← unit (Vitest) and end-to-end (Playwright)
 ├── 🗄️ database/                        ← schema.sql + migrations (RLS, hardening)
-├── 📄 docs/                            ← part reports, API contract, roadmap, README images
+├── 📄 docs/assets/                     ← README images and animated flow
 ├── requirements.txt
 └── README.md                           ← you are here
 ```

@@ -8,3 +8,6 @@ node_modules/
 .pytest_cache/
 .env.local
 .vercel
+
+*.md
+!/README.md
