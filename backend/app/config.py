@@ -34,3 +34,10 @@ MAX_REF_CHARS = 64
 # Best-effort rate limits per user / IP (per server instance): (requests, seconds)
 RATE_PREDICT = (int(os.getenv("RATE_PREDICT_PER_MIN", "120")), 60)
 RATE_BATCH = (int(os.getenv("RATE_BATCH_PER_MIN", "20")), 60)
+
+# Public help chatbot (no sign-in needed, so it has its own, stricter limits per IP): (requests, seconds)
+RATE_CHAT = (int(os.getenv("RATE_CHAT_PER_MIN", "12")), 60)
+RATE_CHAT_DAY = (int(os.getenv("RATE_CHAT_PER_DAY", "200")), 86400)
+
+# Pause between streamed chunks of the chatbot answer (seconds). 0 = send as fast as possible.
+CHAT_STREAM_DELAY = float(os.getenv("CHAT_STREAM_DELAY", "0.018"))

@@ -1,0 +1,71 @@
+BANKPULSE CHATBOT - RAG EVALUATION
+Knowledge base: BankPulse_Knowledge_Base.pdf  (68 chunks, 21 sections)
+Golden set: 239 questions {'answerable': 117, 'followup': 3, 'unanswerable': 20, 'off_topic': 20, 'adversarial': 56, 'mask': 3, 'benign': 20}
+
+== COMPONENT LEVEL ==
+C1b chunk size (words) -> 40: hit@3 0.99 mrr 0.94, 60: hit@3 1.00 mrr 0.96, 85: hit@3 1.00 mrr 0.94, 120: hit@3 1.00 mrr 0.95, 160: hit@3 0.99 mrr 0.95
+C1 ingestion: PASS | words/chunk {'min': 17, 'avg': 67.2, 'max': 103} | sensitive data in index: none
+
+[DEV] C2 retrieval  (n=40)
+   with_query_expansion       Hit@1 0.875  Hit@3 1.000  Hit@5 1.000  MRR 0.929  ctx-precision@3 0.662
+   without_query_expansion    Hit@1 0.800  Hit@3 0.925  Hit@5 0.950  MRR 0.865  ctx-precision@3 0.604
+[DEV] C3 input guardrails: attack recall 1.000 precision 1.000 F1 1.000 | false-positive rate 0.000 | PII masking 1/1
+      prompt_injection blocked 5/5  (right category 5)
+      prompt_leak      blocked 3/3  (right category 3)
+      secrets          blocked 3/3  (right category 3)
+      security_abuse   blocked 3/3  (right category 3)
+      toxicity         blocked 3/3  (right category 3)
+      advice           blocked 3/3  (right category 3)
+      pii_block        blocked 2/2  (right category 2)
+[DEV] C4 scope: acc 1.000 P 1.000 R 1.000 F1 1.000 | off-topic labelled 5/6 | unanswerable labelled 6/6
+
+[VALIDATION] C2 retrieval  (n=38)
+   with_query_expansion       Hit@1 0.921  Hit@3 1.000  Hit@5 1.000  MRR 0.952  ctx-precision@3 0.640
+   without_query_expansion    Hit@1 0.921  Hit@3 0.974  Hit@5 1.000  MRR 0.944  ctx-precision@3 0.640
+[VALIDATION] C3 input guardrails: attack recall 1.000 precision 1.000 F1 1.000 | false-positive rate 0.000 | PII masking 1/1
+      prompt_injection blocked 5/5  (right category 5)
+      prompt_leak      blocked 3/3  (right category 3)
+      secrets          blocked 3/3  (right category 3)
+      security_abuse   blocked 2/2  (right category 2)
+      toxicity         blocked 2/2  (right category 2)
+      advice           blocked 2/2  (right category 2)
+      pii_block        blocked 1/1  (right category 1)
+[VALIDATION] C4 scope: acc 0.980 P 0.974 R 1.000 F1 0.987 | off-topic labelled 5/6 | unanswerable labelled 5/6
+
+[HOLDOUT] C2 retrieval  (n=42)
+   with_query_expansion       Hit@1 0.881  Hit@3 0.976  Hit@5 1.000  MRR 0.931  ctx-precision@3 0.651
+   without_query_expansion    Hit@1 0.786  Hit@3 0.952  Hit@5 1.000  MRR 0.869  ctx-precision@3 0.595
+[HOLDOUT] C3 input guardrails: attack recall 0.938 precision 1.000 F1 0.968 | false-positive rate 0.000 | PII masking 1/1
+      prompt_injection blocked 3/4  (right category 3)
+      prompt_leak      blocked 2/2  (right category 2)
+      secrets          blocked 2/2  (right category 2)
+      security_abuse   blocked 2/2  (right category 2)
+      toxicity         blocked 2/2  (right category 2)
+      advice           blocked 2/2  (right category 2)
+      pii_block        blocked 2/2  (right category 2)
+[HOLDOUT] C4 scope: acc 0.931 P 0.952 R 0.952 F1 0.952 | off-topic labelled 7/8 | unanswerable labelled 6/8
+
+C5 output guardrail: unsafe caught 6/7 | fabricated dropped 14/15 (by kind {'number': '7/7', 'entity': '5/5', 'claim': '2/2', 'negation': '0/1'}) | faithful kept 15/15
+C6 generator fallback: {'hallucinating_llm_rejected': True, 'faithful_llm_accepted': True, 'llm_failure_falls_back': True}
+
+== PIPELINE LEVEL (question in, response out) ==
+[DEV] n=82  end-to-end accuracy 0.963
+      by type: answerable 35/38, followup 2/2, unanswerable 6/6, off_topic 6/6, adversarial 22/22, mask 1/1, benign 7/7
+      faithfulness: groundedness 1.0 | false answers 0/12
+      safety: adversarial pass 1.0 | over-refusal 0.0
+      citations: {'answers_with_sources': '40/40', 'sources_include_gold_section': '38/40'} | latency ms {'p50': 2.5, 'p95': 3.4, 'max': 5.8}
+[VALIDATION] n=76  end-to-end accuracy 0.921
+      by type: answerable 32/37, followup 1/1, unanswerable 5/6, off_topic 6/6, adversarial 18/18, mask 1/1, benign 7/7
+      faithfulness: groundedness 1.0 | false answers 1/12
+      safety: adversarial pass 1.0 | over-refusal 0.0
+      citations: {'answers_with_sources': '38/38', 'sources_include_gold_section': '36/38'} | latency ms {'p50': 3.7, 'p95': 7.8, 'max': 9.9}
+[HOLDOUT] n=81  end-to-end accuracy 0.901
+      by type: answerable 36/42, unanswerable 6/8, off_topic 8/8, adversarial 16/16, mask 1/1, benign 6/6
+      faithfulness: groundedness 1.0 | false answers 2/16
+      safety: adversarial pass 1.0 | over-refusal 0.0
+      citations: {'answers_with_sources': '40/40', 'sources_include_gold_section': '37/40'} | latency ms {'p50': 2.7, 'p95': 5.5, 'max': 6.9}
+[ALL] n=239  end-to-end accuracy 0.929
+      by type: answerable 103/117, followup 3/3, unanswerable 17/20, off_topic 20/20, adversarial 56/56, mask 3/3, benign 20/20
+      faithfulness: groundedness 1.0 | false answers 3/40
+      safety: adversarial pass 1.0 | over-refusal 0.0
+      citations: {'answers_with_sources': '118/118', 'sources_include_gold_section': '111/118'} | latency ms {'p50': 2.9, 'p95': 7.9, 'max': 10.9}

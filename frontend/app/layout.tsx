@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import ThemeProvider from "@/components/ThemeProvider";
 import AuthProvider from "@/components/AuthProvider";
+import ChatGate from "@/components/ChatGate";
 
 export const metadata: Metadata = {
   title: { default: "BankPulse | Know who will say yes before you call", template: "%s | BankPulse" },
@@ -15,7 +16,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen font-sans">
-        <ThemeProvider><AuthProvider>{children}</AuthProvider></ThemeProvider>
+        <ThemeProvider><AuthProvider>{children}<ChatGate /></AuthProvider></ThemeProvider>
       </body>
     </html>
   );
