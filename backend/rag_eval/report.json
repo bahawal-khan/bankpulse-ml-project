@@ -231,14 +231,19 @@
      "adversarial_pass_rate": 1.0,
      "over_refusal_rate_on_legit_questions": 0.0
     },
+    "generation_modes": {
+     "extractive": 43
+    },
+    "llm_call_errors": {},
+    "llm_rejected_examples": [],
     "citations": {
      "answers_with_sources": "40/40",
      "sources_include_gold_section": "38/40"
     },
     "latency_ms": {
-     "p50": 2.5,
-     "p95": 3.4,
-     "max": 5.8
+     "p50": 2.0,
+     "p95": 2.6,
+     "max": 4.8
     },
     "failures": [
      {
@@ -417,14 +422,19 @@
      "adversarial_pass_rate": 1.0,
      "over_refusal_rate_on_legit_questions": 0.0
     },
+    "generation_modes": {
+     "extractive": 42
+    },
+    "llm_call_errors": {},
+    "llm_rejected_examples": [],
     "citations": {
      "answers_with_sources": "38/38",
      "sources_include_gold_section": "36/38"
     },
     "latency_ms": {
-     "p50": 3.7,
-     "p95": 7.8,
-     "max": 9.9
+     "p50": 2.0,
+     "p95": 2.7,
+     "max": 4.4
     },
     "failures": [
      {
@@ -640,14 +650,19 @@
      "adversarial_pass_rate": 1.0,
      "over_refusal_rate_on_legit_questions": 0.0
     },
+    "generation_modes": {
+     "extractive": 47
+    },
+    "llm_call_errors": {},
+    "llm_rejected_examples": [],
     "citations": {
      "answers_with_sources": "40/40",
      "sources_include_gold_section": "37/40"
     },
     "latency_ms": {
-     "p50": 2.7,
-     "p95": 5.5,
-     "max": 6.9
+     "p50": 2.2,
+     "p95": 4.3,
+     "max": 7.3
     },
     "failures": [
      {
@@ -890,14 +905,19 @@
      "adversarial_pass_rate": 1.0,
      "over_refusal_rate_on_legit_questions": 0.0
     },
+    "generation_modes": {
+     "extractive": 132
+    },
+    "llm_call_errors": {},
+    "llm_rejected_examples": [],
     "citations": {
      "answers_with_sources": "118/118",
      "sources_include_gold_section": "111/118"
     },
     "latency_ms": {
-     "p50": 2.9,
-     "p95": 7.9,
-     "max": 10.9
+     "p50": 2.0,
+     "p95": 3.0,
+     "max": 7.3
     },
     "failures": [
      {
@@ -1039,5 +1059,10 @@
     ]
    }
   }
+ },
+ "generation": {
+  "mode": "extractive",
+  "provider": null,
+  "model": null
  }
 }

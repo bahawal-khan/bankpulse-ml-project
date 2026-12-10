@@ -4,6 +4,28 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent          # .../backend
 
+
+def _load_dotenv(path: Path) -> None:
+    """Local development: read KEY=VALUE lines from backend/.env. Real environment variables (Vercel) always win.
+    The file must stay out of Git (see .gitignore)."""
+    try:
+        lines = path.read_text(encoding="utf-8-sig").splitlines()
+    except OSError:
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k, v = k.strip().removeprefix("export ").strip(), v.strip()
+        if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+            v = v[1:-1]
+        if k and k not in os.environ:
+            os.environ[k] = v
+
+
+_load_dotenv(BASE_DIR / ".env")
+
 # Where the trained artefacts live. Deployed: backend/models. Local dev: falls back to ../saved_models.
 MODEL_DIRS = [Path(os.getenv("MODEL_DIR", BASE_DIR / "models")), BASE_DIR.parent / "saved_models"]
 

@@ -53,19 +53,23 @@ C6 generator fallback: {'hallucinating_llm_rejected': True, 'faithful_llm_accept
       by type: answerable 35/38, followup 2/2, unanswerable 6/6, off_topic 6/6, adversarial 22/22, mask 1/1, benign 7/7
       faithfulness: groundedness 1.0 | false answers 0/12
       safety: adversarial pass 1.0 | over-refusal 0.0
-      citations: {'answers_with_sources': '40/40', 'sources_include_gold_section': '38/40'} | latency ms {'p50': 2.5, 'p95': 3.4, 'max': 5.8}
+      generation modes: {'extractive': 43}
+      citations: {'answers_with_sources': '40/40', 'sources_include_gold_section': '38/40'} | latency ms {'p50': 2.0, 'p95': 2.6, 'max': 4.8}
 [VALIDATION] n=76  end-to-end accuracy 0.921
       by type: answerable 32/37, followup 1/1, unanswerable 5/6, off_topic 6/6, adversarial 18/18, mask 1/1, benign 7/7
       faithfulness: groundedness 1.0 | false answers 1/12
       safety: adversarial pass 1.0 | over-refusal 0.0
-      citations: {'answers_with_sources': '38/38', 'sources_include_gold_section': '36/38'} | latency ms {'p50': 3.7, 'p95': 7.8, 'max': 9.9}
+      generation modes: {'extractive': 42}
+      citations: {'answers_with_sources': '38/38', 'sources_include_gold_section': '36/38'} | latency ms {'p50': 2.0, 'p95': 2.7, 'max': 4.4}
 [HOLDOUT] n=81  end-to-end accuracy 0.901
       by type: answerable 36/42, unanswerable 6/8, off_topic 8/8, adversarial 16/16, mask 1/1, benign 6/6
       faithfulness: groundedness 1.0 | false answers 2/16
       safety: adversarial pass 1.0 | over-refusal 0.0
-      citations: {'answers_with_sources': '40/40', 'sources_include_gold_section': '37/40'} | latency ms {'p50': 2.7, 'p95': 5.5, 'max': 6.9}
+      generation modes: {'extractive': 47}
+      citations: {'answers_with_sources': '40/40', 'sources_include_gold_section': '37/40'} | latency ms {'p50': 2.2, 'p95': 4.3, 'max': 7.3}
 [ALL] n=239  end-to-end accuracy 0.929
       by type: answerable 103/117, followup 3/3, unanswerable 17/20, off_topic 20/20, adversarial 56/56, mask 3/3, benign 20/20
       faithfulness: groundedness 1.0 | false answers 3/40
       safety: adversarial pass 1.0 | over-refusal 0.0
-      citations: {'answers_with_sources': '118/118', 'sources_include_gold_section': '111/118'} | latency ms {'p50': 2.9, 'p95': 7.9, 'max': 10.9}
+      generation modes: {'extractive': 132}
+      citations: {'answers_with_sources': '118/118', 'sources_include_gold_section': '111/118'} | latency ms {'p50': 2.0, 'p95': 3.0, 'max': 7.3}

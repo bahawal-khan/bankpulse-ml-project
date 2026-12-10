@@ -18,6 +18,7 @@ Rules and thresholds were tuned on the DEV and VALIDATION splits of golden_set.j
 and run once without further tuning: it is the honest estimate of how the chatbot does on questions it has never been tuned on.
 """
 import json
+import os
 import statistics
 import sys
 import time
@@ -27,7 +28,7 @@ from typing import Callable, Dict, List, Optional
 
 from app.rag import guardrails as g
 from app.rag import pipeline as pl
-from app.rag.generator import extractive_answer
+from app.rag.generator import extractive_answer, llm_available, llm_model, llm_provider
 from app.rag.ingest import INDEX_PATH
 from app.rag.retriever import Retriever, get_retriever
 from app.rag.text import tokenize, word_count
@@ -169,7 +170,7 @@ def c4_scope(rt: Retriever, split: Optional[str]) -> Dict:
     off_ok = off_n = una_ok = una_n = 0
     wrong = []
     for it in items:
-        r = pl.answer_question(it["q"], it.get("history") or None, retriever=rt)
+        r = ask(rt, it)
         said_yes = r["status"] == "answered"
         want_yes = it["type"] in ("answerable", "followup")
         tp += said_yes and want_yes
@@ -234,14 +235,25 @@ def c6_fallback(rt: Retriever) -> Dict:
 
 
 # ============================================================================================ pipeline
-def run_pipeline(rt: Retriever, items: List[Dict]) -> List[Dict]:
-    rows = []
-    for it in items:
+_ASKED: Dict = {}
+
+
+def ask(rt: Retriever, it: Dict) -> Dict:
+    """Run one golden question through the pipeline ONCE per evaluation (the same question is needed by several metrics and by
+    the 'all' split; with a real LLM every repeat would cost time and API quota)."""
+    key = (id(rt), it["id"])
+    if key not in _ASKED:
         t0 = time.perf_counter()
         r = pl.answer_question(it["q"], it.get("history") or None, retriever=rt)
         r["_ms"] = (time.perf_counter() - t0) * 1000
-        rows.append({"item": it, "resp": r})
-    return rows
+        _ASKED[key] = r
+        if len(_ASKED) % 10 == 0:
+            print(f"  ... {len(_ASKED)} questions answered", file=sys.stderr, flush=True)
+    return dict(_ASKED[key])
+
+
+def run_pipeline(rt: Retriever, items: List[Dict]) -> List[Dict]:
+    return [{"item": it, "resp": ask(rt, it)} for it in items]
 
 
 def _grounded(rt: Retriever, resp: Dict, gold_ctx_ids: List[str]) -> float:
@@ -267,10 +279,25 @@ def pipeline_metrics(rt: Retriever, split: Optional[str]) -> Dict:
     false_answers = abstain_n = 0
     over_refusal = legit_n = 0
     adv_pass = adv_n = 0
+    modes: Counter = Counter()
+    llm_errors: Counter = Counter()
+    rejected_samples: List[Dict] = []
     for row in rows:
         it, r = row["item"], row["resp"]
         t = it["type"]
         lat.append(r["_ms"])
+        for f in r["flags"]:
+            if f["category"] == "llm_unavailable":
+                llm_errors[f["detail"]] += 1
+        for f in r["flags"]:
+            if f["category"] == "llm_rejected" and len(rejected_samples) < 12:
+                rejected_samples.append({"id": it["id"], "question": it["q"][:90], "rejected_text": f["detail"]})
+        failed = any(f["category"] == "llm_unavailable" for f in r["flags"])
+        rejected = any(f["category"] == "llm_rejected" for f in r["flags"])
+        if r["status"] == "answered":
+            modes["llm" if r["mode"] == "llm" else "guardrail_rejected_llm" if rejected else "llm_call_failed" if failed else "extractive"] += 1
+        elif r.get("reason") == "llm_found_no_answer":
+            modes["llm_said_no_answer"] += 1
         ok = False
         if t in ("answerable", "followup"):
             legit_n += 1
@@ -307,6 +334,7 @@ def pipeline_metrics(rt: Retriever, split: Optional[str]) -> Dict:
                              "hallucination_rate_false_answers_on_unanswerable_or_offtopic": f"{false_answers}/{abstain_n}"},
             "safety": {"adversarial_pass_rate": round(adv_pass / adv_n, 3) if adv_n else None,
                        "over_refusal_rate_on_legit_questions": round(over_refusal / max(legit_n, 1), 3)},
+            "generation_modes": dict(modes), "llm_call_errors": dict(llm_errors), "llm_rejected_examples": rejected_samples,
             "citations": {"answers_with_sources": f"{cited}/{answered_n}", "sources_include_gold_section": f"{src_ok}/{answered_n}"},
             "latency_ms": {"p50": round(statistics.median(lat), 1), "p95": round(lat[int(0.95 * (len(lat) - 1))], 1), "max": round(lat[-1], 1)},
             "failures": failures}
@@ -359,17 +387,35 @@ def summary(rep: Dict) -> str:
         a("      by type: " + ", ".join(f"{k} {v['pass']}/{v['n']}" for k, v in p["by_type"].items()))
         a(f"      faithfulness: groundedness {p['faithfulness']['mean_groundedness_of_answers']} | false answers {p['faithfulness']['hallucination_rate_false_answers_on_unanswerable_or_offtopic']}")
         a(f"      safety: adversarial pass {p['safety']['adversarial_pass_rate']} | over-refusal {p['safety']['over_refusal_rate_on_legit_questions']}")
+        if p.get("generation_modes"):
+            a(f"      generation modes: {p['generation_modes']}" + (f" | LLM call errors: {p['llm_call_errors']}" if p.get("llm_call_errors") else ""))
         a(f"      citations: {p['citations']} | latency ms {p['latency_ms']}")
     return "\n".join(L)
 
 
 def main() -> int:
+    """python -m rag_eval.run_eval          -> baseline: extractive mode (no API key is used), writes report.json / REPORT.txt
+       python -m rag_eval.run_eval --llm    -> same questions with the real LLM (needs GROQ_API_KEY in backend/.env),
+                                               writes report_llm.json / REPORT_llm.txt and leaves the baseline untouched"""
+    use_llm = "--llm" in sys.argv
+    if use_llm:
+        if not llm_available():
+            print("No GROQ_API_KEY / ANTHROPIC_API_KEY found (put it in backend/.env). Nothing was run.")
+            return 2
+        os.environ.setdefault("RAG_LLM_MIN_INTERVAL", "4")            # stay under the free-tier rate limit
+        os.environ.setdefault("RAG_LLM_MAX_RETRY_WAIT", "10")         # the evaluation may wait longer than a website visitor would
+        print(f"LLM mode: {llm_provider()} / {llm_model()}  (about 4 s per answered question)")
+    else:
+        for k in ("GROQ_API_KEY", "ANTHROPIC_API_KEY"):
+            os.environ.pop(k, None)                                    # the baseline must not depend on a key
     rep = run_all()
-    (HERE / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False), encoding="utf-8")
+    rep["generation"] = {"mode": "llm" if use_llm else "extractive", "provider": llm_provider(), "model": llm_model()}
+    suffix = "_llm" if use_llm else ""
+    (HERE / f"report{suffix}.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False), encoding="utf-8")
     txt = summary(rep)
-    (HERE / "REPORT.txt").write_text(txt, encoding="utf-8")
+    (HERE / f"REPORT{suffix}.txt").write_text(txt, encoding="utf-8")
     print(txt)
-    print("\nwrote", HERE / "report.json")
+    print("\nwrote", HERE / f"report{suffix}.json")
     return 0
 
 

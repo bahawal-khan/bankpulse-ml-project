@@ -16,7 +16,7 @@
 ![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![Next.js](https://img.shields.io/badge/frontend-Next.js-000000?style=flat-square&logo=next.js&logoColor=white)
 ![Supabase](https://img.shields.io/badge/database-Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-117_+_34_+_37_passing-10b981?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-130_+_34_+_37_passing-10b981?style=flat-square)
 ![Audit](https://img.shields.io/badge/npm_audit-0_vulnerabilities-10b981?style=flat-square)
 
 </div>
@@ -260,7 +260,7 @@ The app was audited by attacking it, then fixed and covered by tests.
 
 | Suite | Tool | Tests | What it covers |
 |---|---|:---:|---|
-| Backend | `pytest` | **117** | API contract, validation, auth, rate limits, CSV attacks |
+| Backend | `pytest` | **130** | API contract, validation, auth, rate limits, CSV attacks |
 | Frontend unit | `vitest` | **34** | Formatters, CSV safety, analysis text, API client |
 | End-to-end | `Playwright` | **37** | Real browser: login, sign-up, predictions, CSV, exports, security headers, XSS, layouts from 320 px to 1440 px |
 
@@ -292,7 +292,7 @@ flowchart LR
     Q["❓ Question"] --> IG["🛡️ Input guardrails<br/>injection · secrets · PII · abuse · advice"]
     IG --> R["🔎 Retrieval<br/>BM25 + query expansion"]
     R --> SC["🎯 Scope check<br/>is it in the document?"]
-    SC --> G["✍️ Grounded answer<br/>quoted sentences (or optional LLM)"]
+    SC --> G["✍️ Grounded answer<br/>LLM answer from the passages<br/>(or quoted sentences)"]
     G --> OG["🛡️ Output guardrails<br/>groundedness · PII · links · leaks"]
     OG --> A["✅ Answer + sources"]
     KB[("📄 Knowledge PDF<br/>21 sections, 68 chunks")] --> R
@@ -309,16 +309,46 @@ flowchart LR
 |---|---|
 | **Knowledge base** | `backend/knowledge/BankPulse_Knowledge_Base.pdf` (written from the notebook, the app and the FAQ; no personal data). `python -m app.rag.ingest` splits it into section-aware chunks and writes `index.json`. |
 | **Retrieval** | Pure-Python BM25 with stemming, typo correction and a synonym table (English and Roman Urdu words). No model download, so it runs inside a Vercel function. |
-| **Answer** | Default: the best-matching sentences are **quoted** from the retrieved chunks, so the bot cannot invent facts. Optional: set `ANTHROPIC_API_KEY` and a small Claude model rewrites the same passages; its output must pass the groundedness guardrail or the quoted answer is used instead. |
+| **Answer** | **Retrieval + LLM generation.** With a `GROQ_API_KEY` the top passages are sent to a Groq-hosted model (default `openai/gpt-oss-20b`, change with `GROQ_MODEL`) that writes a short answer **only from those passages**; if it says the passages do not contain the answer, the bot says "I couldn't find that". Without a key (or if the API fails, or the model's answer is not supported by the passages) the bot falls back to **extractive** mode: the best-matching sentences are quoted word for word. Either way the answer must pass the output guardrails before it is shown. `ANTHROPIC_API_KEY` is supported the same way. |
 | **Input guardrails** | length and control characters, prompt injection and jailbreaks (including spaced-out letters), requests for the hidden prompt, requests for keys and passwords, attack help, abusive language, money / legal / medical advice, and personal data (email, phone, student ID masked; card, CNIC, SSN blocked). |
 | **Scope guardrails** | off-topic questions (general knowledge, maths, code) are refused; in-scope questions that the document does not answer get "I couldn't find that"; a "how many" question must get a number. |
 | **Output guardrails** | every sentence must be supported by the retrieved text (words **and** numbers); personal data, keys, prompt-leak phrases and links that are not in the sources are removed or blocked. |
 | **API** | `POST /api/chat` (one JSON reply) and `POST /api/chat/stream` (server-sent events: `start`, `token`..., `done`) are public, share one per-IP limit (12 per minute, 200 per day), never log or store messages, and never echo refused input. |
 | **Streaming** | The widget shows the answer piece by piece. The answer is streamed only **after** the guardrails have checked it, because the groundedness check needs the whole answer; raw model tokens are never shown unchecked. If streaming is not possible the widget falls back to `/api/chat`. Pause between pieces: `CHAT_STREAM_DELAY` (seconds, default 0.018). |
 
+### Running it with an LLM (local)
+
+1. Create `backend/.env` (it is read only for local development; on Vercel use *Project Settings > Environment Variables*). **Never commit this file.**
+   ```
+   GROQ_API_KEY=your_key_here
+   # optional: GROQ_MODEL=openai/gpt-oss-20b
+   ```
+2. Start the API as usual (`python -m uvicorn main:app --port 8000` inside `backend`). `GET /api/chat/info` shows `generation.mode` (`llm` or `extractive`).
+3. In `llm` mode each answer shows `mode: "llm"`; if the guardrail rejects a model answer the response carries the flag `llm_rejected` and the quoted answer is used.
+4. `python -m rag_eval.run_eval --llm` re-runs the evaluation with the real model and writes `report_llm.json` / `REPORT_llm.txt` next to the baseline. The unit tests and the default evaluation never use a key.
+
+In LLM mode the visitor's question (personal data already masked) and the retrieved passages are sent to Groq. Nothing is stored by BankPulse.
+
+#### Results with the Groq model
+
+Same 239 questions, `python -m rag_eval.run_eval --llm` with `openai/gpt-oss-20b` (full numbers in `backend/rag_eval/report_llm.json`).
+
+| Split | End-to-end accuracy, extractive | End-to-end accuracy, Groq |
+|---|---|---|
+| Dev | 0.963 | 0.951 |
+| Validation | 0.921 | 0.961 |
+| Holdout | 0.901 | 0.914 |
+| All 239 | 0.929 | 0.941 |
+
+What happened to the 135 questions that reached the model: **89** were answered by the model, **18** model answers were rejected by the output guardrail (the quoted answer was shown instead), **10** times the model said the passages do not contain the answer, and **18** calls timed out (quoted answer shown instead). Attacks and off-topic questions: 100% handled. False answers to unanswerable questions: 3 of 40 (extractive) vs 1 of 40 (Groq).
+
+The rejected model answers include over-claims ("so the risk is mitigated", "it is safe to use the API from your browser"), invented details ("a full penetration test") and a number that was only calculated, not written in the document ("107 automated tests"). The guardrail also rejects some harmless paraphrases; those fall back to the quoted answer, which is still correct. The model was too cautious on 5 answerable questions.
+
+Honest limits: one run on the free tier, so results vary a little between runs; the 18 timeouts all happened in one stretch of the holdout split (a slow period of the API); the latency in this report includes a deliberate 4 s pause between calls, so it is not the real response time; and the holdout questions were used to improve the extractive pipeline, so they are not a clean test.
+
 ### Evaluation (component level and pipeline level)
 
-`python -m rag_eval.run_eval` runs 239 labelled questions (answerable, unanswerable, off-topic, adversarial, benign, PII, follow-ups)
+`python -m rag_eval.run_eval` (extractive baseline, no key needed) runs 239 labelled questions (answerable, unanswerable, off-topic, adversarial, benign, PII, follow-ups)
 and writes `backend/rag_eval/report.json` and `REPORT.txt`.
 
 | Level | Component | Result |

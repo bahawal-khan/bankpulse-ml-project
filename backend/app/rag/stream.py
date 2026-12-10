@@ -33,6 +33,9 @@ async def events(out: Dict, delay: float = 0.0) -> AsyncIterator[str]:
         yield sse("token", {"t": piece})
         if delay:
             await asyncio.sleep(delay)
-    meta = {k: v for k, v in out.items() if k != "answer"}
+    meta = {k: v for k, v in out.items() if k not in ("answer", "debug")}
+    # public output: flag CATEGORIES only. Flag details can hold internal diagnostics (e.g. a rejected model answer).
+    meta["flags"] = sorted({f["category"] if isinstance(f, dict) else str(f) for f in out.get("flags", [])
+                            if not isinstance(f, dict) or f.get("action") in ("block", "mask", "drop")})
     meta["chars"] = len(out["answer"])
     yield sse("done", meta)

@@ -13,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app import config
 from app.rag.pipeline import answer_question
+from app.rag.generator import llm_model, llm_provider
 from app.rag.retriever import get_retriever
 from app.rag.stream import events as chat_events
 from app.schemas import (ALL_FEATURES, ChatRequest, ChatResponse, CATEGORICAL_FEATURES, CONTACT, EDUCATION, JOBS, MARITAL, MONTHS,
@@ -129,6 +130,7 @@ def chat_info():
     """What the chatbot knows (document name, size) and starter questions for the widget."""
     rt = get_retriever()
     return {"document": rt.meta["source"], "sections": rt.meta["n_sections"], "chunks": rt.meta["n_chunks"],
+            "generation": {"mode": "llm" if llm_provider() else "extractive", "provider": llm_provider(), "model": llm_model()},
             "starters": ["What is BankPulse?", "How do I upload a CSV?", "Which model is the best?", "Is my data safe?", "Why is call duration not used?"]}
 
 

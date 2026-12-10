@@ -7,9 +7,9 @@ import time
 from typing import Callable, Dict, List, Optional
 
 from app.rag import guardrails as g
-from app.rag.generator import extractive_answer, llm_answer, llm_available
+from app.rag.generator import LLM_NO_ANSWER, extractive_answer, last_llm_error, llm_answer, llm_available
 from app.rag.retriever import Hit, Retriever, get_retriever
-from app.rag.text import tokenize
+from app.rag.text import split_sentences, tokenize
 
 # Answerability thresholds. They were tuned on the DEV split of rag_eval/golden_set.json and reported on the TEST split.
 MIN_COVERAGE = 0.55          # share of the question's (idf-weighted) words found in the best chunk
@@ -33,6 +33,19 @@ def _response(status: str, answer: str, reason: Optional[str] = None, sources: O
     if debug is not None:
         out["debug"] = debug
     return out
+
+
+def _cite(answer: str, hits: List[Hit], idf: Dict[str, float], max_sources: int = 2) -> List[str]:
+    """Ids of the retrieved chunks that really contain the answer's words (an LLM may draw on any of the passages it was given)."""
+    toks = set(tokenize(answer))
+    total = sum(idf.get(t, 1.0) for t in toks) or 1.0
+    scored = []
+    for h in hits:
+        have = set(tokenize(h.chunk["text"] + " " + h.chunk["title"]))
+        scored.append((sum(idf.get(t, 1.0) for t in toks & have) / total, h.chunk["id"]))
+    scored.sort(key=lambda x: -x[0])
+    chosen = [cid for sc, cid in scored[:max_sources] if sc >= 0.25]
+    return chosen or [scored[0][1]]
 
 
 def _sources(retriever: Retriever, hits: List[Hit], used_ids: List[str]) -> List[Dict]:
@@ -150,13 +163,21 @@ def answer_question(message: str, history: Optional[List[str]] = None, retriever
     if generator is not None or llm_available():
         gen = generator or (lambda q, hs: llm_answer(q, hs, CONTEXT_CHUNKS))
         llm_text = gen(clean, context_hits)
+        if llm_text == LLM_NO_ANSWER:                            # the model read the passages and found no answer: believe it
+            return _response("no_answer", g.REFUSALS["no_answer"], reason="llm_found_no_answer", flags=flags, t0=t0,
+                             confidence=top.coverage, debug=dbg)
+        if not llm_text and generator is None:                    # the API call produced nothing: say why (diagnostics only)
+            flags = flags + [g.Flag("llm_unavailable", "drop", last_llm_error() or "unknown")]
         if llm_text:
             safe_llm, llm_flags = g.check_output(llm_text, ctx_text, retriever.idf)
             if safe_llm and not any(f.category == "output_unsupported" for f in llm_flags):
-                draft, mode, used = safe_llm, "llm", [h.chunk["id"] for h in context_hits[:2]]
+                draft, mode, used = safe_llm, "llm", _cite(safe_llm, context_hits, retriever.idf)
                 flags = flags + llm_flags
             else:
-                flags = flags + [g.Flag("llm_rejected", "drop", "fell back to the extractive answer")] + llm_flags
+                ctx_tokens = set(tokenize(ctx_text))
+                bad = [x for x in split_sentences(llm_text) if not g.supported(x, ctx_tokens, retriever.idf, ctx_text)]
+                sample = g.mask_pii(" | ".join(bad[:2]))[0][:220] or "blocked by the output guardrail"      # internal diagnostics, personal data masked
+                flags = flags + [g.Flag("llm_rejected", "drop", sample)] + llm_flags
 
     # 5b. the chosen sentences must really answer the question: cover its words and, for "how many", contain a number
     if draft and mode == "extractive":
