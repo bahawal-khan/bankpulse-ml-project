@@ -1,16 +1,15 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, Bot, Loader2, RotateCcw, SendHorizonal, ShieldCheck, Sparkles, X } from "lucide-react";
-import { streamChat } from "@/lib/api";
-import type { ChatSource } from "@/lib/types";
+import { Bot, Loader2, RotateCcw, SendHorizonal, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ApiError, streamChat } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-type Msg = { id: number; role: "user" | "bot"; text: string; tone?: "ok" | "info" | "warn" | "error"; sources?: ChatSource[]; streaming?: boolean };
+type Msg = { id: number; role: "user" | "bot"; text: string; tone?: "ok" | "info" | "warn" | "error"; streaming?: boolean };
 
 const STARTERS = ["What is BankPulse?", "How do I upload a CSV?", "Which model is the best?", "Is my data safe?", "Why is call duration not used?"];
 const MAX_CHARS = 500;
-const WELCOME: Msg = { id: 0, role: "bot", tone: "info", text: "Hi! I'm the BankPulse assistant. I answer only from the project's documentation, so I won't make things up. What would you like to know?" };
+const WELCOME: Msg = { id: 0, role: "bot", tone: "info", text: "Hi! I'm the BankPulse Assistant. Ask me anything about BankPulse: how it works, the models, uploading a CSV, or how your data is handled." };
 
 /** Only http(s) links are made clickable; everything else stays plain text (React escapes it). */
 function linkify(text: string): ReactNode[] {
@@ -91,12 +90,13 @@ export default function ChatWidget() {
           ? m.map((x) => (x.id === botId ? { ...x, text: x.text + piece } : x))
           : [...m, { id: botId, role: "bot", text: piece, tone: status === "answered" ? "ok" : status === "no_answer" ? "info" : "warn", streaming: true }]);
       }, ctrl.signal);
-      const final: Msg = { id: botId, role: "bot", text: r.answer, sources: r.status === "answered" ? r.sources : [],
-        tone: r.status === "answered" ? "ok" : r.status === "no_answer" ? "info" : "warn", streaming: false };
+      const final: Msg = { id: botId, role: "bot", text: r.answer,         tone: r.status === "answered" ? "ok" : r.status === "no_answer" ? "info" : "warn", streaming: false };
       setMsgs((m) => (m.some((x) => x.id === botId) ? m.map((x) => (x.id === botId ? final : x)) : [...m, final]));
     } catch (e) {
       if ((e as Error).name === "AbortError") return;           // reset / unmount: nothing to show
-      const err: Msg = { id: botId, role: "bot", tone: "error", text: (e as Error).message || "Something went wrong. Please try again." };
+      // a visitor needs no technical detail when the server cannot be reached
+      const friendly = e instanceof ApiError && e.status === 0 ? "The assistant is not available right now. Please try again in a moment." : (e as Error).message || "Something went wrong. Please try again.";
+      const err: Msg = { id: botId, role: "bot", tone: "error", text: friendly };
       setMsgs((m) => (m.some((x) => x.id === botId) ? m.map((x) => (x.id === botId ? { ...err, text: x.text ? x.text + "\n\n" + err.text : err.text } : x)) : [...m, err]));
     } finally {
       if (abortRef.current === ctrl) { abortRef.current = null; setBusy(false); setTimeout(() => inputRef.current?.focus(), 50); }
@@ -120,7 +120,6 @@ export default function ChatWidget() {
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-white" style={{ background: "linear-gradient(135deg, rgb(5 150 105), rgb(79 70 229))" }}><Bot size={22} /></span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-bold">BankPulse Assistant</div>
-                <div className="flex items-center gap-1 truncate text-[11px] text-mute"><BookOpen size={11} />Answers from the project docs only</div>
               </div>
               <button onClick={reset} aria-label="Start a new conversation" title="New conversation" className="grid h-8 w-8 place-items-center rounded-lg text-mute transition hover:bg-surface2 hover:text-ink"><RotateCcw size={15} /></button>
               <button onClick={() => setOpen(false)} aria-label="Close" className="grid h-8 w-8 place-items-center rounded-lg text-mute transition hover:bg-surface2 hover:text-ink"><X size={17} /></button>
@@ -139,12 +138,6 @@ export default function ChatWidget() {
                     style={m.role === "user" ? { background: "linear-gradient(135deg, rgb(5 150 105), rgb(79 70 229))" } : undefined}>
                     {m.role === "bot" ? linkify(m.text) : m.text}
                     {m.streaming && <span aria-hidden data-testid="chat-caret" className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-brand align-baseline" />}
-                    {m.sources && m.sources.length > 0 && (
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-line/70 pt-2" data-testid="chat-sources">
-                        <span className="text-[10.5px] font-semibold uppercase tracking-wide text-mute">Source</span>
-                        {m.sources.map((s) => <span key={s.id} className="chip !px-2 !py-0.5 !text-[10.5px]" title={s.title}>{s.title}</span>)}
-                      </div>
-                    )}
                   </div>
                 </div>
               ))}
@@ -176,7 +169,7 @@ export default function ChatWidget() {
                 </button>
               </div>
               <p className="mt-2 flex items-start gap-1.5 text-[10.5px] leading-snug text-mute"><ShieldCheck size={12} className="mt-px shrink-0 text-brand" />
-                Please don&apos;t share personal data. Answers come only from the BankPulse knowledge document; if it isn&apos;t there, I&apos;ll say so.</p>
+                Please don&apos;t share personal data in this chat.</p>
             </form>
           </motion.section>
         )}

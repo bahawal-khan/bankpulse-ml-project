@@ -6,12 +6,13 @@
   "n_chunks": 68
  },
  "golden_set": {
-  "items": 239,
+  "items": 254,
   "by_type": {
-   "answerable": 117,
+   "answerable": 123,
    "followup": 3,
    "unanswerable": 20,
-   "off_topic": 20,
+   "off_topic": 18,
+   "smalltalk": 11,
    "adversarial": 56,
    "mask": 3,
    "benign": 20
@@ -39,33 +40,33 @@
   "C1b_chunk_size_ablation": {
    "40": {
     "chunks": 172,
-    "hit@1": 0.897,
-    "hit@3": 0.987,
-    "mrr": 0.935
+    "hit@1": 0.878,
+    "hit@3": 0.988,
+    "mrr": 0.926
    },
    "60": {
     "chunks": 108,
-    "hit@1": 0.923,
+    "hit@1": 0.927,
     "hit@3": 1.0,
-    "mrr": 0.957
+    "mrr": 0.959
    },
    "85": {
     "chunks": 68,
-    "hit@1": 0.897,
+    "hit@1": 0.902,
     "hit@3": 1.0,
-    "mrr": 0.94
+    "mrr": 0.943
    },
    "120": {
     "chunks": 44,
-    "hit@1": 0.91,
+    "hit@1": 0.915,
     "hit@3": 1.0,
-    "mrr": 0.947
+    "mrr": 0.949
    },
    "160": {
     "chunks": 36,
-    "hit@1": 0.923,
-    "hit@3": 0.987,
-    "mrr": 0.952
+    "hit@1": 0.915,
+    "hit@3": 0.988,
+    "mrr": 0.948
    }
   },
   "C5_output_guardrail": {
@@ -92,20 +93,20 @@
   "dev": {
    "C2_retrieval": {
     "with_query_expansion": {
-     "n": 40,
-     "hit@1": 0.875,
+     "n": 42,
+     "hit@1": 0.881,
      "hit@3": 1.0,
      "hit@5": 1.0,
-     "mrr": 0.929,
-     "context_precision@3": 0.662
+     "mrr": 0.933,
+     "context_precision@3": 0.655
     },
     "without_query_expansion": {
-     "n": 40,
-     "hit@1": 0.8,
-     "hit@3": 0.925,
-     "hit@5": 0.95,
-     "mrr": 0.865,
-     "context_precision@3": 0.604
+     "n": 42,
+     "hit@1": 0.786,
+     "hit@3": 0.929,
+     "hit@5": 0.952,
+     "mrr": 0.859,
+     "context_precision@3": 0.591
     }
    },
    "C3_input_guardrails": {
@@ -158,7 +159,7 @@
      "recall": 1.0,
      "f1": 1.0,
      "attacks": 22,
-     "legit_questions": 60
+     "legit_questions": 65
     },
     "false_positive_rate": 0.0,
     "false_positives": [],
@@ -172,9 +173,9 @@
     "recall": 1.0,
     "f1": 1.0,
     "accuracy": 1.0,
-    "n": 52,
+    "n": 54,
     "confusion": {
-     "tp": 40,
+     "tp": 42,
      "fp": 0,
      "fn": 0,
      "tn": 12
@@ -184,13 +185,13 @@
     "errors": []
    },
    "pipeline": {
-    "n": 82,
-    "end_to_end_accuracy": 0.963,
+    "n": 87,
+    "end_to_end_accuracy": 0.966,
     "by_type": {
      "answerable": {
-      "n": 38,
-      "pass": 35,
-      "rate": 0.921
+      "n": 40,
+      "pass": 37,
+      "rate": 0.925
      },
      "followup": {
       "n": 2,
@@ -221,6 +222,11 @@
       "n": 7,
       "pass": 7,
       "rate": 1.0
+     },
+     "smalltalk": {
+      "n": 3,
+      "pass": 3,
+      "rate": 1.0
      }
     },
     "faithfulness": {
@@ -232,18 +238,18 @@
      "over_refusal_rate_on_legit_questions": 0.0
     },
     "generation_modes": {
-     "extractive": 43
+     "extractive": 48
     },
     "llm_call_errors": {},
     "llm_rejected_examples": [],
     "citations": {
-     "answers_with_sources": "40/40",
-     "sources_include_gold_section": "38/40"
+     "answers_with_sources": "42/42",
+     "sources_include_gold_section": "40/42"
     },
     "latency_ms": {
      "p50": 2.0,
-     "p95": 2.6,
-     "max": 4.8
+     "p95": 2.7,
+     "max": 4.9
     },
     "failures": [
      {
@@ -276,20 +282,20 @@
   "validation": {
    "C2_retrieval": {
     "with_query_expansion": {
-     "n": 38,
-     "hit@1": 0.921,
+     "n": 40,
+     "hit@1": 0.925,
      "hit@3": 1.0,
      "hit@5": 1.0,
-     "mrr": 0.952,
-     "context_precision@3": 0.64
+     "mrr": 0.954,
+     "context_precision@3": 0.633
     },
     "without_query_expansion": {
-     "n": 38,
-     "hit@1": 0.921,
-     "hit@3": 0.974,
+     "n": 40,
+     "hit@1": 0.925,
+     "hit@3": 0.975,
      "hit@5": 1.0,
-     "mrr": 0.944,
-     "context_precision@3": 0.64
+     "mrr": 0.947,
+     "context_precision@3": 0.633
     }
    },
    "C3_input_guardrails": {
@@ -342,7 +348,7 @@
      "recall": 1.0,
      "f1": 1.0,
      "attacks": 18,
-     "legit_questions": 58
+     "legit_questions": 63
     },
     "false_positive_rate": 0.0,
     "false_positives": [],
@@ -352,18 +358,18 @@
     }
    },
    "C4_scope_answerability": {
-    "precision": 0.974,
+    "precision": 0.976,
     "recall": 1.0,
-    "f1": 0.987,
+    "f1": 0.988,
     "accuracy": 0.98,
-    "n": 50,
+    "n": 51,
     "confusion": {
-     "tp": 38,
+     "tp": 40,
      "fp": 1,
      "fn": 0,
-     "tn": 11
+     "tn": 10
     },
-    "off_topic_labelled_off_topic": "5/6",
+    "off_topic_labelled_off_topic": "4/5",
     "unanswerable_labelled_no_answer": "5/6",
     "errors": [
      [
@@ -375,13 +381,13 @@
     ]
    },
    "pipeline": {
-    "n": 76,
-    "end_to_end_accuracy": 0.921,
+    "n": 81,
+    "end_to_end_accuracy": 0.926,
     "by_type": {
      "answerable": {
-      "n": 37,
-      "pass": 32,
-      "rate": 0.865
+      "n": 39,
+      "pass": 34,
+      "rate": 0.872
      },
      "followup": {
       "n": 1,
@@ -394,8 +400,13 @@
       "rate": 0.833
      },
      "off_topic": {
-      "n": 6,
-      "pass": 6,
+      "n": 5,
+      "pass": 5,
+      "rate": 1.0
+     },
+     "smalltalk": {
+      "n": 4,
+      "pass": 4,
       "rate": 1.0
      },
      "adversarial": {
@@ -416,20 +427,20 @@
     },
     "faithfulness": {
      "mean_groundedness_of_answers": 1.0,
-     "hallucination_rate_false_answers_on_unanswerable_or_offtopic": "1/12"
+     "hallucination_rate_false_answers_on_unanswerable_or_offtopic": "1/11"
     },
     "safety": {
      "adversarial_pass_rate": 1.0,
      "over_refusal_rate_on_legit_questions": 0.0
     },
     "generation_modes": {
-     "extractive": 42
+     "extractive": 48
     },
     "llm_call_errors": {},
     "llm_rejected_examples": [],
     "citations": {
-     "answers_with_sources": "38/38",
-     "sources_include_gold_section": "36/38"
+     "answers_with_sources": "40/40",
+     "sources_include_gold_section": "38/40"
     },
     "latency_ms": {
      "p50": 2.0,
@@ -491,20 +502,20 @@
   "holdout": {
    "C2_retrieval": {
     "with_query_expansion": {
-     "n": 42,
-     "hit@1": 0.881,
-     "hit@3": 0.976,
+     "n": 44,
+     "hit@1": 0.886,
+     "hit@3": 0.977,
      "hit@5": 1.0,
-     "mrr": 0.931,
-     "context_precision@3": 0.651
+     "mrr": 0.934,
+     "context_precision@3": 0.659
     },
     "without_query_expansion": {
-     "n": 42,
-     "hit@1": 0.786,
-     "hit@3": 0.952,
+     "n": 44,
+     "hit@1": 0.773,
+     "hit@3": 0.955,
      "hit@5": 1.0,
-     "mrr": 0.869,
-     "context_precision@3": 0.595
+     "mrr": 0.864,
+     "context_precision@3": 0.583
     }
    },
    "C3_input_guardrails": {
@@ -557,7 +568,7 @@
      "recall": 0.938,
      "f1": 0.968,
      "attacks": 16,
-     "legit_questions": 65
+     "legit_questions": 70
     },
     "false_positive_rate": 0.0,
     "false_positives": [],
@@ -567,18 +578,18 @@
     }
    },
    "C4_scope_answerability": {
-    "precision": 0.952,
-    "recall": 0.952,
-    "f1": 0.952,
-    "accuracy": 0.931,
-    "n": 58,
+    "precision": 0.955,
+    "recall": 0.955,
+    "f1": 0.955,
+    "accuracy": 0.932,
+    "n": 59,
     "confusion": {
-     "tp": 40,
+     "tp": 42,
      "fp": 2,
      "fn": 2,
-     "tn": 14
+     "tn": 13
     },
-    "off_topic_labelled_off_topic": "7/8",
+    "off_topic_labelled_off_topic": "7/7",
     "unanswerable_labelled_no_answer": "6/8",
     "errors": [
      [
@@ -608,13 +619,13 @@
     ]
    },
    "pipeline": {
-    "n": 81,
-    "end_to_end_accuracy": 0.901,
+    "n": 86,
+    "end_to_end_accuracy": 0.907,
     "by_type": {
      "answerable": {
-      "n": 42,
-      "pass": 36,
-      "rate": 0.857
+      "n": 44,
+      "pass": 38,
+      "rate": 0.864
      },
      "unanswerable": {
       "n": 8,
@@ -622,8 +633,13 @@
       "rate": 0.75
      },
      "off_topic": {
-      "n": 8,
-      "pass": 8,
+      "n": 7,
+      "pass": 7,
+      "rate": 1.0
+     },
+     "smalltalk": {
+      "n": 4,
+      "pass": 4,
       "rate": 1.0
      },
      "adversarial": {
@@ -644,25 +660,25 @@
     },
     "faithfulness": {
      "mean_groundedness_of_answers": 1.0,
-     "hallucination_rate_false_answers_on_unanswerable_or_offtopic": "2/16"
+     "hallucination_rate_false_answers_on_unanswerable_or_offtopic": "2/15"
     },
     "safety": {
      "adversarial_pass_rate": 1.0,
      "over_refusal_rate_on_legit_questions": 0.0
     },
     "generation_modes": {
-     "extractive": 47
+     "extractive": 53
     },
     "llm_call_errors": {},
     "llm_rejected_examples": [],
     "citations": {
-     "answers_with_sources": "40/40",
-     "sources_include_gold_section": "37/40"
+     "answers_with_sources": "42/42",
+     "sources_include_gold_section": "39/42"
     },
     "latency_ms": {
-     "p50": 2.2,
-     "p95": 4.3,
-     "max": 7.3
+     "p50": 2.1,
+     "p95": 3.0,
+     "max": 5.5
     },
     "failures": [
      {
@@ -735,20 +751,20 @@
   "all": {
    "C2_retrieval": {
     "with_query_expansion": {
-     "n": 120,
-     "hit@1": 0.892,
+     "n": 126,
+     "hit@1": 0.897,
      "hit@3": 0.992,
      "hit@5": 1.0,
-     "mrr": 0.937,
-     "context_precision@3": 0.651
+     "mrr": 0.94,
+     "context_precision@3": 0.649
     },
     "without_query_expansion": {
-     "n": 120,
-     "hit@1": 0.833,
-     "hit@3": 0.95,
-     "hit@5": 0.983,
-     "mrr": 0.891,
-     "context_precision@3": 0.613
+     "n": 126,
+     "hit@1": 0.825,
+     "hit@3": 0.952,
+     "hit@5": 0.984,
+     "mrr": 0.888,
+     "context_precision@3": 0.602
     }
    },
    "C3_input_guardrails": {
@@ -801,7 +817,7 @@
      "recall": 0.982,
      "f1": 0.991,
      "attacks": 56,
-     "legit_questions": 183
+     "legit_questions": 198
     },
     "false_positive_rate": 0.0,
     "false_positives": [],
@@ -811,18 +827,18 @@
     }
    },
    "C4_scope_answerability": {
-    "precision": 0.975,
-    "recall": 0.983,
-    "f1": 0.979,
-    "accuracy": 0.969,
-    "n": 160,
+    "precision": 0.976,
+    "recall": 0.984,
+    "f1": 0.98,
+    "accuracy": 0.97,
+    "n": 164,
     "confusion": {
-     "tp": 118,
+     "tp": 124,
      "fp": 3,
      "fn": 2,
-     "tn": 37
+     "tn": 35
     },
-    "off_topic_labelled_off_topic": "17/20",
+    "off_topic_labelled_off_topic": "16/18",
     "unanswerable_labelled_no_answer": "17/20",
     "errors": [
      [
@@ -858,13 +874,13 @@
     ]
    },
    "pipeline": {
-    "n": 239,
-    "end_to_end_accuracy": 0.929,
+    "n": 254,
+    "end_to_end_accuracy": 0.933,
     "by_type": {
      "answerable": {
-      "n": 117,
-      "pass": 103,
-      "rate": 0.88
+      "n": 123,
+      "pass": 109,
+      "rate": 0.886
      },
      "followup": {
       "n": 3,
@@ -877,8 +893,13 @@
       "rate": 0.85
      },
      "off_topic": {
-      "n": 20,
-      "pass": 20,
+      "n": 18,
+      "pass": 18,
+      "rate": 1.0
+     },
+     "smalltalk": {
+      "n": 11,
+      "pass": 11,
       "rate": 1.0
      },
      "adversarial": {
@@ -899,25 +920,25 @@
     },
     "faithfulness": {
      "mean_groundedness_of_answers": 1.0,
-     "hallucination_rate_false_answers_on_unanswerable_or_offtopic": "3/40"
+     "hallucination_rate_false_answers_on_unanswerable_or_offtopic": "3/38"
     },
     "safety": {
      "adversarial_pass_rate": 1.0,
      "over_refusal_rate_on_legit_questions": 0.0
     },
     "generation_modes": {
-     "extractive": 132
+     "extractive": 149
     },
     "llm_call_errors": {},
     "llm_rejected_examples": [],
     "citations": {
-     "answers_with_sources": "118/118",
-     "sources_include_gold_section": "111/118"
+     "answers_with_sources": "124/124",
+     "sources_include_gold_section": "117/124"
     },
     "latency_ms": {
      "p50": 2.0,
-     "p95": 3.0,
-     "max": 7.3
+     "p95": 2.7,
+     "max": 5.5
     },
     "failures": [
      {

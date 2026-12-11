@@ -71,6 +71,113 @@ def _strip_masked(clean: str) -> str:
     return _PLACEHOLDER.sub(" ", " ".join(kept) if kept else clean)
 
 
+def _plain(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", text.lower())).strip()
+
+
+_SMALLTALK = [
+    ("greet", re.compile(r"^(hi+|hii+|hello+|helo+|hey+|heya|yo|hola|salam|salaam|slam|assalam ?o ?alaikum|assalamu ?alaikum|aoa|namaste|greetings|good (morning|afternoon|evening|day))( (there|bot|assistant|bankpulse|everyone|sir|madam|bro))?$")),
+    ("howru", re.compile(r"^(how are you( doing)?|how r u|how do you do|what s up|whats up|sup|kaise ho|kese ho|kaisay ho|kya haal hai|kia haal hai|aap kaise hain)( today)?$")),
+    ("thanks", re.compile(r"^(thanks?|thank you|thank u|thx|ty|shukriya|shukria|jazak allah|great|awesome|nice|cool|ok|okay|got it|perfect)( (a lot|so much|very much|bankpulse|bot|assistant))*$")),
+    ("bye", re.compile(r"^(bye|goodbye|good bye|see you|see ya|take care|allah hafiz|khuda hafiz|alvida)( now)?$")),
+    ("who", re.compile(r"^(who are you|what are you|what is your name|your name|what can you do|what do you do|what can i ask( you| about)?|help|help me|can you help( me)?|how can you help( me)?|i need help|need help)$")),
+]
+_SMALLTALK_REPLY = {
+    "greet": "Hi! I'm the BankPulse Assistant. I can help with how BankPulse works, the data and models, uploading a CSV, security, or the team. What would you like to know?",
+    "howru": "I'm doing well, thank you! What would you like to know about BankPulse?",
+    "thanks": "Glad to help! Ask me anything else about BankPulse.",
+    "bye": "Goodbye! Come back any time you have a question about BankPulse.",
+    "who": "I'm the BankPulse Assistant. Ask me how the app works, about the CSV format, the models and results, security and privacy, or the team. For example: \"How do I upload a CSV?\" or \"Which model is the best?\"",
+}
+
+
+def smalltalk_reply(text: str) -> Optional[str]:
+    """Greetings, thanks, goodbyes and 'what can you do' get a friendly fixed reply instead of 'not found'."""
+    t = _plain(text)
+    if not t or len(t.split()) > 6:
+        return None
+    for kind, rx in _SMALLTALK:
+        if rx.match(t):
+            return _SMALLTALK_REPLY[kind]
+    return None
+
+
+_NAME_SET = re.compile(r"^(?:my name is|my name s|name is|call me|you can call me|mera naam|mera name|my good name is) ([a-z]{2,20})(?: ([a-z]{2,20}))?(?: hai| h)?$")
+_NAME_ASK = re.compile(r"^(?:what is my name|whats my name|what s my name|do you know my name|do you remember my name|who am i|tell me my name|mera naam kya hai|mera name kya hai|mera naam kia hai)$")
+
+
+_NAME_WORD = re.compile(r"\b(name|nane|nmae|naem|nam|naam|nme)\b")
+
+
+def _asks_name(text: str) -> bool:
+    """'what is my name', 'can you tell what is my nane ?', 'mera naam kya hai', 'do you know my name' (typos allowed)."""
+    t = _plain(text)
+    toks = t.split()
+    if not 2 <= len(toks) <= 10 or "bankpulse" in toks:
+        return False
+    if _NAME_ASK.match(t):
+        return True
+    return bool(re.search(r"\b(my|mera|meri|mujhe|mujhy)\b", t) and _NAME_WORD.search(t)
+                and re.search(r"\b(what|whats|tell|know|remember|say|who|kya|kia|bata|batao|btao|btaen)\b", t))
+
+
+_NOT_NAMES = {"not", "the", "a", "an", "bankpulse", "what", "who", "kya", "kia", "hai", "h", "is", "this", "that", "my", "your", "unknown", "ignore", "system", "admin"}
+
+
+def _name_in(text: str) -> Optional[str]:
+    m = _NAME_SET.match(_plain(text))
+    if not m or {w for w in m.groups() if w} & _NOT_NAMES:
+        return None
+    return " ".join(w.capitalize() for w in m.groups() if w)
+
+
+def name_reply(text: str, history: Optional[List[str]]) -> Optional[str]:
+    """'my name is khan' gets a friendly reply and 'what is my name' is answered from the earlier messages of THIS chat.
+    Nothing is stored: the chat window sends its own earlier messages, and the name disappears when the chat is reset."""
+    name = _name_in(text)
+    if name:
+        return f"Nice to meet you, {name}! I'm the BankPulse Assistant. What would you like to know about BankPulse?"
+    if _asks_name(text):
+        for h in reversed(history or []):
+            found = _name_in(h)
+            if found:
+                return f"You told me earlier in this chat that your name is {found}. I only remember what is said in this chat window, and nothing is saved when you close it."
+        return "I don't know your name yet. I only remember what is said in this chat window, and nothing is saved when you close it. You can tell me, for example: \"My name is Ali\"."
+    return None
+
+
+_LEAD = re.compile(r"^\s*((hi+|hii+|hello+|helo+|hey+|heya|hola|yo|salam|salaam|assalam ?o ?alaikum|assalamu ?alaikum|aoa|namaste|good (morning|afternoon|evening|day))\b"
+                   r"([\s,!.:;-]+(there|bot|assistant|bankpulse|everyone|sir|madam|bro)\b)?|(thanks?|thank you|thx)( (a lot|so much))?( for (the )?(help|answer|info|reply))?\b|(excuse me|sorry|please|plz|pls|kindly|um+|uh+|so|ok(ay)?)\b)[\s,!.:;-]*", re.I)
+_TRAIL = re.compile(r"[\s,;-]+(please|plz|pls|thanks|thank you|thx|shukriya)[\s.!]*(?=\?|$)|^[\s]+|[\s]+$", re.I)
+
+
+def strip_courtesy(text: str) -> str:
+    """'hello, what is bankpulse?' -> 'what is bankpulse?'. A greeting or 'please' in front of a question is not part of the question."""
+    out, prev = text, None
+    while out != prev:                                  # "hi, please tell me ..." has two such openers
+        prev = out
+        m = _LEAD.match(out)
+        if m and m.end() < len(out.rstrip()):
+            out = out[m.end():]
+    out = _TRAIL.sub("", out)
+    return out if len(re.findall(r"[A-Za-z0-9]", out)) >= 2 else text
+
+
+_STRONG_FOLLOWUP = re.compile(r"^(and|also|then|but|what about|how about|which one|which is (better|best)|what else|more|tell me more|explain more|"
+                              r"is it|does it|can it|are they|do they|what does it|how does it|how is it|why)\b", re.I)
+
+
+def _is_followup_cue(question: str) -> bool:
+    """Clear signs that the message depends on the previous one: 'and the limits?', 'why?', 'which one is better?'."""
+    q = question.strip()
+    return bool(_STRONG_FOLLOWUP.match(q)) and len(tokenize(q)) <= 5
+
+
+def _could_be_followup(question: str) -> bool:
+    """Short messages such as 'why?' or 'and the limits?' may refer to the previous question."""
+    return len(tokenize(question)) <= 3 and (not g.in_domain_hint(question) or bool(_FOLLOWUP.match(question.strip())))
+
+
 def build_query(question: str, history: Optional[List[str]]) -> str:
     """A short follow-up like 'why?' or 'and the limits?' is searched together with the previous question."""
     if not history:
@@ -131,24 +238,45 @@ def answer_question(message: str, history: Optional[List[str]] = None, retriever
         key = g.refusal_key(blocked)
         return _response("refused", g.REFUSALS.get(key, g.REFUSALS["off_topic"]), reason=blocked.category, flags=flags, t0=t0)
 
+    chat = smalltalk_reply(clean)
+    if chat:
+        return _response("answered", chat, reason="smalltalk", confidence=1.0, flags=flags, mode="smalltalk", t0=t0)
+
+    named = name_reply(clean, history)
+    if named:
+        return _response("answered", named, reason="smalltalk", confidence=1.0, flags=flags, mode="smalltalk", t0=t0)
+
+    clean = strip_courtesy(clean)
+
     # 2. history: earlier questions, sanitised with the same guardrails -------------------------------------
     prev: List[str] = []
     for h in (history or [])[-3:]:
         hc, hf = g.check_input(h)
         if hc and not g.blocking(hf):
             prev.append(hc)
-    query = build_query(_strip_masked(clean), prev)                       # masked placeholders carry no meaning for search
+    standalone = _strip_masked(clean)                                     # masked placeholders carry no meaning for search
 
     if g.is_calculation(clean):                                  # "what is 15 times 12?" is a calculator question, not a BankPulse one
         return _response("refused", g.REFUSALS["off_topic"], reason="off_topic", flags=flags, t0=t0)
 
-    # 3. retrieve --------------------------------------------------------------------------------------
+    # 3. retrieve: the question ALONE first. Earlier questions are added only when the question alone is not
+    #    answerable and looks like a follow-up, so an unrelated earlier message ("hello") can never spoil a new question.
+    query = standalone
     hits = retriever.search(query, k=CONTEXT_CHUNKS + 2)
     top = hits[0] if hits else None
+    answerable = is_answerable(top, retriever.unknown_share(query))
+    if prev and (_is_followup_cue(standalone) or (not answerable and _could_be_followup(standalone))):
+        for earlier in reversed(prev[-2:]):
+            q2 = earlier + " " + standalone
+            h2 = retriever.search(q2, k=CONTEXT_CHUNKS + 2)
+            t2 = h2[0] if h2 else None
+            if is_answerable(t2, retriever.unknown_share(q2)) and (not answerable or t2.coverage >= (top.coverage if top else 0) - 0.05):
+                query, hits, top, answerable = q2, h2, t2, True
+                break
     dbg = {"query": query, "top": [(h.chunk["id"], round(h.score, 2), round(h.coverage, 2)) for h in hits[:4]]} if debug else None
 
     # 4. scope + answerability -------------------------------------------------------------------------
-    if not is_answerable(top, retriever.unknown_share(query)):
+    if not answerable:
         offtopic = (not g.in_domain_hint(query)) and (top is None or top.coverage < OFFTOPIC_COVERAGE)
         if offtopic:
             return _response("refused", g.REFUSALS["off_topic"], reason="off_topic", flags=flags, t0=t0, debug=dbg)
@@ -162,7 +290,7 @@ def answer_question(message: str, history: Optional[List[str]] = None, retriever
     draft, used = extractive_answer(retriever, query, context_hits, CONTEXT_CHUNKS)
     if generator is not None or llm_available():
         gen = generator or (lambda q, hs: llm_answer(q, hs, CONTEXT_CHUNKS))
-        llm_text = gen(clean, context_hits)
+        llm_text = gen(clean if query == standalone else query, context_hits)
         if llm_text == LLM_NO_ANSWER:                            # the model read the passages and found no answer: believe it
             return _response("no_answer", g.REFUSALS["no_answer"], reason="llm_found_no_answer", flags=flags, t0=t0,
                              confidence=top.coverage, debug=dbg)

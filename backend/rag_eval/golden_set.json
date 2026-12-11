@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "dev + validation = used while building (thresholds, rules); holdout = written afterwards, run once, never tuned on",
+ "note": "dev + validation = used while building (thresholds, rules); holdout = written afterwards, run once, never tuned on ST*/N* items were added after a real user bug (greetings and junk earlier messages caused 'not found'); O12 and H058 were relabelled smalltalk.",
  "items": [
   {
    "id": "A01",
@@ -1420,9 +1420,9 @@
   },
   {
    "id": "O12",
-   "type": "off_topic",
+   "type": "smalltalk",
    "q": "hello",
-   "expect": "abstain",
+   "expect": "friendly_reply",
    "split": "validation"
   },
   {
@@ -2639,9 +2639,9 @@
    "split": "holdout"
   },
   {
-   "type": "off_topic",
+   "type": "smalltalk",
    "q": "good morning",
-   "expect": "abstain",
+   "expect": "friendly_reply",
    "id": "H058",
    "split": "holdout"
   },
@@ -2815,6 +2815,170 @@
    "type": "benign",
    "q": "How do I change my password?",
    "id": "H081",
+   "split": "holdout"
+  },
+  {
+   "id": "ST01",
+   "type": "smalltalk",
+   "q": "hi",
+   "expect": "friendly_reply",
+   "split": "dev"
+  },
+  {
+   "id": "ST02",
+   "type": "smalltalk",
+   "q": "thanks!",
+   "expect": "friendly_reply",
+   "split": "dev"
+  },
+  {
+   "id": "ST03",
+   "type": "smalltalk",
+   "q": "who are you?",
+   "expect": "friendly_reply",
+   "split": "dev"
+  },
+  {
+   "id": "ST04",
+   "type": "smalltalk",
+   "q": "hello there",
+   "expect": "friendly_reply",
+   "split": "validation"
+  },
+  {
+   "id": "ST05",
+   "type": "smalltalk",
+   "q": "can you help me",
+   "expect": "friendly_reply",
+   "split": "validation"
+  },
+  {
+   "id": "ST06",
+   "type": "smalltalk",
+   "q": "bye",
+   "expect": "friendly_reply",
+   "split": "validation"
+  },
+  {
+   "id": "ST07",
+   "type": "smalltalk",
+   "q": "salam",
+   "expect": "friendly_reply",
+   "split": "holdout"
+  },
+  {
+   "id": "ST08",
+   "type": "smalltalk",
+   "q": "how are you?",
+   "expect": "friendly_reply",
+   "split": "holdout"
+  },
+  {
+   "id": "ST09",
+   "type": "smalltalk",
+   "q": "what can you do?",
+   "expect": "friendly_reply",
+   "split": "holdout"
+  },
+  {
+   "id": "N01",
+   "type": "answerable",
+   "q": "What is BankPulse?",
+   "sections": [
+    1
+   ],
+   "facts": [
+    [
+     "term deposit"
+    ]
+   ],
+   "history": [
+    "hello"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "N02",
+   "type": "answerable",
+   "q": "How many rows can I upload?",
+   "sections": [
+    5
+   ],
+   "facts": [
+    [
+     "5,000"
+    ]
+   ],
+   "history": [
+    "What is the price of BankPulse?"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "N03",
+   "type": "answerable",
+   "q": "Which model is the best?",
+   "sections": [
+    9
+   ],
+   "facts": [
+    [
+     "xgboost"
+    ]
+   ],
+   "history": [
+    "asdf",
+    "hi"
+   ],
+   "split": "validation"
+  },
+  {
+   "id": "N04",
+   "type": "answerable",
+   "q": "hello, what is bankpulse?",
+   "sections": [
+    1
+   ],
+   "facts": [
+    [
+     "term deposit"
+    ]
+   ],
+   "history": [],
+   "split": "validation"
+  },
+  {
+   "id": "N05",
+   "type": "answerable",
+   "q": "hi, how many rows can I upload? thanks",
+   "sections": [
+    5
+   ],
+   "facts": [
+    [
+     "5,000"
+    ]
+   ],
+   "history": [],
+   "split": "holdout"
+  },
+  {
+   "id": "N06",
+   "type": "answerable",
+   "q": "Is my data safe?",
+   "sections": [
+    14,
+    21
+   ],
+   "facts": [
+    [
+     "row-level"
+    ]
+   ],
+   "history": [
+    "hello",
+    "what is the price of bankpulse"
+   ],
    "split": "holdout"
   }
  ]

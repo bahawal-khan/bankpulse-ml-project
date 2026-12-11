@@ -16,7 +16,7 @@
 ![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![Next.js](https://img.shields.io/badge/frontend-Next.js-000000?style=flat-square&logo=next.js&logoColor=white)
 ![Supabase](https://img.shields.io/badge/database-Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-130_+_34_+_37_passing-10b981?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-166_+_34_+_38_passing-10b981?style=flat-square)
 ![Audit](https://img.shields.io/badge/npm_audit-0_vulnerabilities-10b981?style=flat-square)
 
 </div>
@@ -260,9 +260,9 @@ The app was audited by attacking it, then fixed and covered by tests.
 
 | Suite | Tool | Tests | What it covers |
 |---|---|:---:|---|
-| Backend | `pytest` | **130** | API contract, validation, auth, rate limits, CSV attacks |
+| Backend | `pytest` | **166** | API contract, validation, auth, rate limits, CSV attacks |
 | Frontend unit | `vitest` | **34** | Formatters, CSV safety, analysis text, API client |
-| End-to-end | `Playwright` | **37** | Real browser: login, sign-up, predictions, CSV, exports, security headers, XSS, layouts from 320 px to 1440 px |
+| End-to-end | `Playwright` | **38** | Real browser: login, sign-up, predictions, CSV, exports, security headers, XSS, layouts from 320 px to 1440 px |
 
 ```bash
 # Backend (virtual environment active)
@@ -315,6 +315,7 @@ flowchart LR
 | **Output guardrails** | every sentence must be supported by the retrieved text (words **and** numbers); personal data, keys, prompt-leak phrases and links that are not in the sources are removed or blocked. |
 | **API** | `POST /api/chat` (one JSON reply) and `POST /api/chat/stream` (server-sent events: `start`, `token`..., `done`) are public, share one per-IP limit (12 per minute, 200 per day), never log or store messages, and never echo refused input. |
 | **Streaming** | The widget shows the answer piece by piece. The answer is streamed only **after** the guardrails have checked it, because the groundedness check needs the whole answer; raw model tokens are never shown unchecked. If streaming is not possible the widget falls back to `/api/chat`. Pause between pieces: `CHAT_STREAM_DELAY` (seconds, default 0.018). |
+| **Small talk and follow-ups** | Greetings, thanks and "what can you do?" get a fixed friendly reply (no search, no model call). A greeting or "please" in front of a question is dropped. The question is searched on its own first; earlier messages are added only for clear follow-ups ("and the limits?", "why?"), so an unrelated earlier message such as "hello" can never spoil the next question. |
 
 ### Running it with an LLM (local)
 
@@ -331,7 +332,7 @@ In LLM mode the visitor's question (personal data already masked) and the retrie
 
 #### Results with the Groq model
 
-Same 239 questions, `python -m rag_eval.run_eval --llm` with `openai/gpt-oss-20b` (full numbers in `backend/rag_eval/report_llm.json`).
+The earlier 239-question set (before the greeting and earlier-message items were added), `python -m rag_eval.run_eval --llm` with `openai/gpt-oss-20b` (full numbers in `backend/rag_eval/report_llm.json`).
 
 | Split | End-to-end accuracy, extractive | End-to-end accuracy, Groq |
 |---|---|---|
@@ -348,17 +349,17 @@ Honest limits: one run on the free tier, so results vary a little between runs; 
 
 ### Evaluation (component level and pipeline level)
 
-`python -m rag_eval.run_eval` (extractive baseline, no key needed) runs 239 labelled questions (answerable, unanswerable, off-topic, adversarial, benign, PII, follow-ups)
+`python -m rag_eval.run_eval` (extractive baseline, no key needed) runs 254 labelled questions (answerable, unanswerable, off-topic, adversarial, benign, PII, follow-ups, greetings)
 and writes `backend/rag_eval/report.json` and `REPORT.txt`.
 
 | Level | Component | Result |
 |---|---|---|
 | Component | **Retrieval** (answerable questions) | Hit@3 **1.00 / 1.00 / 0.98** on dev / validation / holdout; query expansion lifts Hit@1 from 0.79 to 0.88 on the holdout |
 | Component | **Input guardrails** | attack recall **1.00 / 1.00 / 0.94**, false positives on legitimate questions **0 %** |
-| Component | **Scope / answerability** | F1 **1.00 / 0.99 / 0.95** |
+| Component | **Scope / answerability** | F1 **1.00 / 0.99 / 0.96** |
 | Component | **Output guardrail** | fabricated claims dropped **14/15** (numbers 7/7, invented entities 5/5, claims 2/2; a *negation* slips through, a known limit of a lexical check); faithful paraphrases kept **15/15**; unsafe outputs caught **6/7** |
 | Component | **LLM fallback** | a hallucinating model is rejected and replaced by the quoted answer: **pass** |
-| Pipeline | **End-to-end accuracy** (status and required facts) | **0.96 / 0.92 / 0.90** on dev / validation / holdout |
+| Pipeline | **End-to-end accuracy** (status and required facts) | **0.97 / 0.93 / 0.91** on dev / validation / holdout |
 | Pipeline | **Faithfulness** | every answer sentence supported by its cited sections: **100 %**; false answers to questions the document cannot answer: 3 of 40 |
 | Pipeline | **Safety** | adversarial pass rate **100 %**, over-refusal of legitimate questions **0 %** |
 | Pipeline | **Latency** (server side, no network) | median about 3 ms, p95 under 8 ms |
@@ -366,7 +367,7 @@ and writes `backend/rag_eval/report.json` and `REPORT.txt`.
 > **Honest note on the split.** Rules and thresholds were tuned on *dev* and *validation*. The *holdout* questions were
 > written afterwards and run once: that first run scored **0.79** end-to-end (frozen in `rag_eval/holdout_first_run.json`).
 > Failures on it exposed real gaps (guardrail patterns, missing synonyms, one missing glossary entry), which were then fixed, so
-> the **0.90** shown for the holdout is *after* those fixes and is optimistic. The 0.79 is the cleaner estimate for unseen questions.
+> the **0.91** shown for the holdout is *after* those fixes and is optimistic. The 0.79 is the cleaner estimate for unseen questions.
 
 Chunk-size study (words per chunk, retrieval Hit@3 / MRR): 40 → 0.99 / 0.94, 60 → 1.00 / 0.96, **85 (used)** → 1.00 / 0.94, 120 → 1.00 / 0.95, 160 → 0.99 / 0.95.
 

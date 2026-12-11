@@ -307,7 +307,7 @@ test.describe("help chatbot (public pages)", () => {
     await page.getByTestId("chat-starters").getByText("How do I upload a CSV?").click();
     const answer = page.locator('[data-role="bot"][data-tone="ok"]').last();
     await expect(answer).toContainText("CSV", { timeout: 20_000 });
-    await expect(page.getByTestId("chat-sources").last()).toContainText("Source");
+    await expect(page.getByTestId("chat-sources")).toHaveCount(0);
   });
 
   test("facts come from the document: the CSV limit, and no invention for unknown topics", async ({ page, context }) => {
@@ -358,7 +358,7 @@ test.describe("help chatbot (public pages)", () => {
     await expect(page.getByTestId("chat-caret")).toHaveCount(0, { timeout: 15_000 });
     const full = (await page.locator('[data-role="bot"]').last().innerText()).length;
     expect(full).toBeGreaterThan(early);
-    await expect(page.getByTestId("chat-sources").last()).toContainText("Source");
+    await expect(page.getByTestId("chat-sources")).toHaveCount(0);
     expect(streamReqs.length).toBe(1);
   });
 
@@ -375,13 +375,28 @@ test.describe("help chatbot (public pages)", () => {
     await expect(page.getByTestId("chat-input")).toBeEnabled();
   });
 
+  test("a greeting gets a friendly reply and the next question is still answered (earlier messages do not spoil it)", async ({ page, context }) => {
+    await mockSupabase(context, { signedIn: false });
+    await page.goto("/");
+    await open(page);
+    await ask(page, "hello");
+    await expect(page.locator('[data-role="bot"]').last()).toContainText(/BankPulse Assistant/i, { timeout: 15_000 });
+    await expect(page.locator('[data-role="bot"]').last()).not.toContainText(/couldn.t find/i);
+    await ask(page, "What is the price of BankPulse?");
+    await expect(page.locator('[data-role="bot"]').last()).toContainText(/couldn.t find/i, { timeout: 15_000 });
+    await ask(page, "What is BankPulse?");
+    await expect(page.locator('[data-role="bot"]').last()).toContainText(/term deposit/i, { timeout: 15_000 });
+    await ask(page, "hello, how many rows can I upload?");
+    await expect(page.locator('[data-role="bot"]').last()).toContainText(/5,000/, { timeout: 15_000 });
+  });
+
   test("keyboard: Escape closes the panel; a network error shows a friendly message", async ({ page, context }) => {
     await mockSupabase(context, { signedIn: false });
     await page.route("**/api/chat**", (route) => route.abort());
     await page.goto("/");
     await open(page);
     await ask(page, "What is BankPulse?");
-    await expect(page.locator('[data-tone="error"]').last()).toContainText(/Cannot reach/i, { timeout: 20_000 });
+    await expect(page.locator('[data-tone="error"]').last()).toContainText(/not available right now/i, { timeout: 20_000 });
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("chat-panel")).toHaveCount(0);
   });

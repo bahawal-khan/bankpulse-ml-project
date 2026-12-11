@@ -21,6 +21,11 @@ from app.schemas import (ALL_FEATURES, ChatRequest, ChatResponse, CATEGORICAL_FE
 from app.security import auth_enabled, guard_batch, guard_chat, guard_predict
 from app.services.predictor import ModelNotAvailable, get_predictor
 
+try:                                    # load the knowledge index once at start-up, not on the first chat message
+    get_retriever()
+except Exception:                       # never stop the whole API because of the chat index
+    pass
+
 app = FastAPI(title="BankPulse API", version=config.API_VERSION,
               description="Predicts whether a bank customer will subscribe to a term deposit, with a per-customer explanation.",
               docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
