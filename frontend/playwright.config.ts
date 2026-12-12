@@ -29,6 +29,7 @@ export default defineConfig({
       url: "http://localhost:8000/api/health",
       reuseExistingServer: true,
       timeout: 120_000,
+      env: { RATE_CHAT_PER_MIN: "500", RATE_CHAT_PER_DAY: "5000" },   // the tests ask many questions from one address; real visitors stay at 12 per minute
     },
     // 2) the production build of this frontend
     {

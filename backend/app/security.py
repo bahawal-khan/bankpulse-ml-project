@@ -98,6 +98,14 @@ def guard_batch(request: Request) -> str:
     return who
 
 
+def guard_chat(request: Request) -> str:
+    """The chatbot is public, so it is limited per IP address (short window and daily)."""
+    ip = _client_ip(request)
+    hit("c:" + ip, config.RATE_CHAT)
+    hit("cd:" + ip, config.RATE_CHAT_DAY)
+    return ip
+
+
 def reset_state() -> None:
     """Used by tests."""
     with _LOCK:

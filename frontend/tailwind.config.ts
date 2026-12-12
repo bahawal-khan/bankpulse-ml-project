@@ -33,6 +33,7 @@ const config: Config = {
         pulseRing: { "0%": { transform: "scale(.8)", opacity: ".7" }, "100%": { transform: "scale(2)", opacity: "0" } },
         gradientMove: { "0%,100%": { backgroundPosition: "0% 50%" }, "50%": { backgroundPosition: "100% 50%" } },
         marquee: { "0%": { transform: "translateX(0)" }, "100%": { transform: "translateX(-50%)" } },
+        bob: { "0%,100%": { transform: "translateY(0) rotate(-4deg)" }, "50%": { transform: "translateY(-2px) rotate(4deg)" } },
       },
       animation: {
         float: "float 6s ease-in-out infinite",
@@ -41,6 +42,9 @@ const config: Config = {
         pulseRing: "pulseRing 2s ease-out infinite",
         gradientMove: "gradientMove 8s ease infinite",
         marquee: "marquee 30s linear infinite",
+        spinSlow: "spin 7s linear infinite",
+        spinMed: "spin 3.5s linear infinite",
+        bob: "bob 3.2s ease-in-out infinite",
       },
     },
   },

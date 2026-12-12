@@ -53,3 +53,9 @@ export interface PredictionRecord {
   input: Json; probability: number; prediction: string; tier: Tier; segment_id: number | null;
   reasons: Json; created_at: string;
 }
+
+export interface ChatSource { id: string; title: string; section: number }
+export interface ChatReply {
+  status: "answered" | "no_answer" | "refused"; answer: string; reason?: string | null;
+  sources: ChatSource[]; confidence: number; mode: string; flags: string[]; latency_ms: number;
+}

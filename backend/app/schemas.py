@@ -96,3 +96,26 @@ class BatchResult(BaseModel):
     summary: BatchSummary
     rows: List[BatchRow]
     errors: List[BatchError]
+
+
+class ChatRequest(BaseModel):
+    """One question for the public help chatbot. `history` holds the user's previous questions (for short follow-ups)."""
+    message: str = Field(..., min_length=1, max_length=2000)
+    history: List[str] = Field(default_factory=list, max_length=6)
+
+
+class ChatSource(BaseModel):
+    id: str
+    title: str
+    section: int
+
+
+class ChatResponse(BaseModel):
+    status: Literal["answered", "no_answer", "refused"]
+    answer: str
+    reason: Optional[str] = None
+    sources: List[ChatSource] = []
+    confidence: float = 0.0
+    mode: str = "none"
+    flags: List[str] = []
+    latency_ms: int = 0

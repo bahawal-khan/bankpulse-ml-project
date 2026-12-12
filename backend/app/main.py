@@ -7,14 +7,24 @@ import pandas as pd
 from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import ValidationError
+from starlette.concurrency import run_in_threadpool
 
 from app import config
-from app.schemas import (ALL_FEATURES, CATEGORICAL_FEATURES, CONTACT, EDUCATION, JOBS, MARITAL, MONTHS,
+from app.rag.pipeline import answer_question
+from app.rag.generator import llm_model, llm_provider
+from app.rag.retriever import get_retriever
+from app.rag.stream import events as chat_events
+from app.schemas import (ALL_FEATURES, ChatRequest, ChatResponse, CATEGORICAL_FEATURES, CONTACT, EDUCATION, JOBS, MARITAL, MONTHS,
                          NUMERIC_FEATURES, POUTCOME, YES_NO, BatchResult, Customer, Prediction)
-from app.security import auth_enabled, guard_batch, guard_predict
+from app.security import auth_enabled, guard_batch, guard_chat, guard_predict
 from app.services.predictor import ModelNotAvailable, get_predictor
+
+try:                                    # load the knowledge index once at start-up, not on the first chat message
+    get_retriever()
+except Exception:                       # never stop the whole API because of the chat index
+    pass
 
 app = FastAPI(title="BankPulse API", version=config.API_VERSION,
               description="Predicts whether a bank customer will subscribe to a term deposit, with a per-customer explanation.",
@@ -37,7 +47,7 @@ async def _security_middleware(request: Request, call_next):
     h["X-Frame-Options"] = "DENY"
     h["Referrer-Policy"] = "no-referrer"
     h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-    if request.url.path.startswith("/api/predict"):
+    if request.url.path.startswith(("/api/predict", "/api/chat")):
         h["Cache-Control"] = "no-store"
     if not request.url.path.startswith("/api/docs"):
         h["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
@@ -92,6 +102,41 @@ def sample_csv():
     if not path.exists():
         raise HTTPException(404, "Sample file not found")
     return FileResponse(path, media_type="text/csv", filename="sample_customers.csv")
+
+
+# ------------------------------------------------------------------------------ help chatbot (public)
+@app.post("/api/chat", response_model=ChatResponse, tags=["chatbot"], dependencies=[Depends(guard_chat)])
+def chat(req: ChatRequest):
+    """Answer a question about BankPulse from the project's knowledge base only (retrieval + guardrails).
+    Public: no sign-in, limited per IP. Messages are not stored or logged."""
+    try:
+        out = answer_question(req.message, [h[:500] for h in req.history])
+    except (FileNotFoundError, ImportError, RuntimeError):
+        raise HTTPException(503, "The assistant is temporarily unavailable")
+    out["flags"] = sorted({f["category"] for f in out["flags"] if f["action"] in ("block", "mask", "drop")})
+    return out
+
+
+@app.post("/api/chat/stream", tags=["chatbot"], dependencies=[Depends(guard_chat)])
+async def chat_stream(req: ChatRequest):
+    """Same as /api/chat, but the answer arrives as server-sent events (start, token..., done).
+    The answer is fully checked by the guardrails BEFORE the first token is sent, so streamed text is never unchecked."""
+    try:
+        out = await run_in_threadpool(answer_question, req.message, [h[:500] for h in req.history])
+    except (FileNotFoundError, ImportError, RuntimeError):
+        raise HTTPException(503, "The assistant is temporarily unavailable")
+    out["flags"] = sorted({f["category"] for f in out["flags"] if f["action"] in ("block", "mask", "drop")})
+    return StreamingResponse(chat_events(out, config.CHAT_STREAM_DELAY), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no", "Connection": "keep-alive"})
+
+
+@app.get("/api/chat/info", tags=["chatbot"])
+def chat_info():
+    """What the chatbot knows (document name, size) and starter questions for the widget."""
+    rt = get_retriever()
+    return {"document": rt.meta["source"], "sections": rt.meta["n_sections"], "chunks": rt.meta["n_chunks"],
+            "generation": {"mode": "llm" if llm_provider() else "extractive", "provider": llm_provider(), "model": llm_model()},
+            "starters": ["What is BankPulse?", "How do I upload a CSV?", "Which model is the best?", "Is my data safe?", "Why is call duration not used?"]}
 
 
 # ------------------------------------------------------------------------------ prediction
